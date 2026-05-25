@@ -1,0 +1,2888 @@
+﻿<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Superadmin — Robe</title>
+  <script src="access.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #ffffff; --surface: #f5f5f7; --surface-hover: #ebebed;
+      --brand: #e69f9f; --brand-hover: #d98f8f; --brand-light: #fff1f2;
+      --text-1: #1d1d1f; --text-2: #6e6e73; --text-3: #aeaeb2;
+      --border: rgba(0,0,0,0.08); --border-2: rgba(0,0,0,0.14);
+      --s-ok: #10b981; --s-ok-bg: #d1fae5;
+      --s-bk: #d97706; --s-bk-bg: #fef3c7;
+      --s-rn: #2563eb; --s-rn-bg: #dbeafe;
+      --s-ws: #7c3aed; --s-ws-bg: #ede9fe;
+      --s-na: #9ca3af; --s-na-bg: #f3f4f6;
+      --shadow: 0 2px 16px rgba(0,0,0,0.06);
+      --shadow-lg: 0 8px 36px rgba(0,0,0,0.11);
+      --r: 16px; --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      --sidebar-w: 240px;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font); background: var(--surface); color: var(--text-1); -webkit-font-smoothing: antialiased; display: flex; min-height: 100vh; }
+
+    /* ── SIDEBAR ─────────────────────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w); flex-shrink: 0;
+      background: #fff; border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; bottom: 0;
+      overflow-y: auto; z-index: 100;
+    }
+    .sb-logo {
+      padding: 22px 20px 16px;
+      font-size: 1.3rem; font-weight: 800; letter-spacing: -.03em;
+      color: var(--text-1); border-bottom: 1px solid var(--border);
+    }
+    .sb-logo span { color: var(--brand); }
+    .sb-role {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: .67rem; font-weight: 700; letter-spacing: .05em;
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #fff; padding: 2px 8px; border-radius: 980px;
+      margin-top: 5px;
+    }
+
+    .sb-section-label {
+      font-size: .68rem; font-weight: 700; letter-spacing: .07em;
+      text-transform: uppercase; color: var(--text-3);
+      padding: 18px 20px 6px;
+    }
+
+    .sb-nav { display: flex; flex-direction: column; gap: 2px; padding: 4px 10px; }
+    .sb-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 10px;
+      font-size: .86rem; font-weight: 500; color: var(--text-2);
+      cursor: pointer; text-decoration: none; transition: all .15s;
+      border: none; background: none; font-family: var(--font); text-align: left; width: 100%;
+    }
+    .sb-item svg { flex-shrink: 0; opacity: .7; }
+    .sb-item:hover { background: var(--surface); color: var(--text-1); }
+    .sb-item.on { background: var(--brand-light); color: var(--brand); font-weight: 600; }
+    .sb-item.on svg { opacity: 1; }
+    .sb-item .badge-dot {
+      margin-left: auto; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--brand); flex-shrink: 0;
+    }
+
+    .sb-divider { height: 1px; background: var(--border); margin: 8px 20px; }
+
+    .sb-user {
+      margin-top: auto; padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .sb-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, #7c3aed, #e69f9f);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: .78rem; font-weight: 700; flex-shrink: 0;
+    }
+    .sb-user-info { flex: 1; min-width: 0; }
+    .sb-user-name { font-size: .82rem; font-weight: 600; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sb-user-role { font-size: .7rem; color: var(--text-3); }
+    .sb-logout { background: none; border: none; cursor: pointer; color: var(--text-3); transition: color .2s; padding: 4px; border-radius: 6px; }
+    .sb-logout:hover { color: var(--brand); }
+
+    /* ── MAIN ────────────────────────────────────────────────────── */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255,255,255,.92); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px; height: 58px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .topbar h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: -.02em; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+    .content { padding: 28px; flex: 1; }
+
+    .section { display: none; }
+    .section.on { display: block; }
+
+    /* ── CARDS / LAYOUT ──────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-family: var(--font); font-weight: 600; border: none; border-radius: 980px;
+      cursor: pointer; transition: all .2s; text-decoration: none; white-space: nowrap;
+    }
+    .btn-primary { background: var(--brand); color: #fff; padding: 9px 20px; font-size: .84rem; box-shadow: 0 2px 8px rgba(230,159,159,.22); }
+    .btn-primary:hover:not(:disabled) { background: var(--brand-hover); transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-secondary { background: var(--surface); color: var(--text-1); border: 1px solid var(--border); padding: 8px 16px; font-size: .82rem; }
+    .btn-secondary:hover { background: var(--surface-hover); }
+    .btn-danger { background: #fef2f2; color: #ef4444; border: 1px solid #fecaca; padding: 7px 14px; font-size: .8rem; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-sm { padding: 6px 14px; font-size: .78rem; }
+    .btn-xs { padding: 4px 10px; font-size: .74rem; }
+    .btn-icon { width: 32px; height: 32px; padding: 0; border-radius: 8px; }
+
+    .card {
+      background: #fff; border-radius: var(--r);
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card-head h3 { font-size: .95rem; font-weight: 700; }
+    .card-body { padding: 20px; }
+
+    /* ── STAT CARDS ──────────────────────────────────────────────── */
+    .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: #fff; border-radius: var(--r);
+      border: 1px solid var(--border); padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .stat-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; margin-bottom: 12px;
+    }
+    .stat-val { font-size: 1.6rem; font-weight: 800; letter-spacing: -.03em; color: var(--text-1); }
+    .stat-label { font-size: .76rem; color: var(--text-2); margin-top: 3px; font-weight: 500; }
+    .stat-sub { font-size: .72rem; color: var(--s-ok); font-weight: 600; margin-top: 5px; }
+
+    /* ── TABLE ───────────────────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      font-size: .74rem; font-weight: 700; letter-spacing: .04em;
+      text-transform: uppercase; color: var(--text-3);
+      padding: 10px 16px; text-align: left;
+      border-bottom: 1px solid var(--border); background: var(--surface);
+    }
+    tbody tr { transition: background .12s; }
+    tbody tr:hover { background: var(--surface); }
+    tbody td { padding: 12px 16px; font-size: .84rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: .72rem; font-weight: 600; padding: 3px 9px; border-radius: 980px;
+    }
+    .badge .dot { width: 6px; height: 6px; border-radius: 50%; }
+    .b-ok  { color: var(--s-ok); background: var(--s-ok-bg); } .b-ok  .dot { background: var(--s-ok); }
+    .b-bk  { color: var(--s-bk); background: var(--s-bk-bg); } .b-bk  .dot { background: var(--s-bk); }
+    .b-rn  { color: var(--s-rn); background: var(--s-rn-bg); } .b-rn  .dot { background: var(--s-rn); }
+    .b-na  { color: var(--s-na); background: var(--s-na-bg); } .b-na  .dot { background: var(--s-na); }
+    .b-purple { color: #7c3aed; background: #ede9fe; }
+    .b-purple .dot { background: #7c3aed; }
+
+    /* ── FORM ────────────────────────────────────────────────────── */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-grid .span2 { grid-column: 1/-1; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: .78rem; font-weight: 600; color: var(--text-2); }
+    .field input, .field select, .field textarea {
+      font-family: var(--font); font-size: .86rem; padding: 10px 13px;
+      border: 1.5px solid var(--border); border-radius: 11px;
+      background: var(--surface); color: var(--text-1); outline: none;
+      transition: border-color .2s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--brand); background: #fff; }
+
+    /* Permissions checkboxes */
+    .perm-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+    .perm-item {
+      display: flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 980px;
+      border: 1.5px solid var(--border); background: var(--bg);
+      font-size: .8rem; font-weight: 500; cursor: pointer;
+      transition: all .15s; user-select: none;
+    }
+    .perm-item input[type=checkbox] { accent-color: var(--brand); width: 14px; height: 14px; }
+    .perm-item:has(input:checked) { border-color: var(--brand); background: var(--brand-light); color: var(--brand); }
+
+    /* ── MODAL ───────────────────────────────────────────────────── */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; z-index: 800;
+      background: rgba(0,0,0,.45); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 20px;
+      box-shadow: var(--shadow-lg); width: 100%; max-width: 520px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-head {
+      padding: 18px 22px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head h3 { font-size: 1rem; font-weight: 700; }
+    .modal-close { background: none; border: none; cursor: pointer; font-size: 1.1rem; color: var(--text-3); padding: 4px; border-radius: 8px; transition: all .15s; }
+    .modal-close:hover { background: var(--surface); color: var(--text-1); }
+    .modal-body { padding: 22px; }
+    .modal-foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+    /* ── QR CARDS ────────────────────────────────────────────────── */
+    .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 16px; }
+    .qr-card {
+      background: #fff; border-radius: var(--r);
+      border: 2px solid var(--border); padding: 16px;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      transition: border-color .2s; cursor: pointer;
+    }
+    .qr-card.active-qr { border-color: var(--brand); background: var(--brand-light); }
+    .qr-img-box {
+      width: 140px; height: 140px; border-radius: 12px;
+      background: var(--surface); overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .qr-img-box img { width: 100%; height: 100%; object-fit: contain; }
+    .qr-name { font-size: .84rem; font-weight: 600; text-align: center; }
+    .qr-status { font-size: .72rem; }
+    .qr-actions { display: flex; gap: 6px; width: 100%; }
+    .qr-actions button { flex: 1; }
+    .add-qr-card {
+      background: #fff; border-radius: var(--r);
+      border: 2px dashed var(--border-2);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; padding: 32px 16px; cursor: pointer; transition: all .2s; min-height: 220px;
+      color: var(--text-3);
+    }
+    .add-qr-card:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-light); }
+
+    /* ── REPORT ──────────────────────────────────────────────────── */
+    .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .chart-bar-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .chart-row { display: flex; align-items: center; gap: 10px; }
+    .chart-label { font-size: .78rem; color: var(--text-2); width: 110px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chart-bar-outer { flex: 1; height: 10px; border-radius: 980px; background: var(--surface); overflow: hidden; }
+    .chart-bar-inner { height: 100%; border-radius: 980px; background: var(--brand); transition: width .5s ease; }
+    .chart-val { font-size: .76rem; font-weight: 700; color: var(--text-1); width: 50px; text-align: right; flex-shrink: 0; }
+
+    /* ── ORDER TABS ─────────────────────────────────────────────── */
+    .order-tab { font-family:var(--font);font-size:.78rem;font-weight:600;padding:6px 14px;border-radius:980px;border:1.5px solid var(--border);background:var(--bg);color:var(--text-2);cursor:pointer;transition:all .15s; }
+    .order-tab.on { background:var(--brand);color:#fff;border-color:var(--brand); }
+
+    .donut-wrap { display: flex; align-items: center; gap: 20px; }
+    .donut-legend { display: flex; flex-direction: column; gap: 8px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: .8rem; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── ADMIN LIST ──────────────────────────────────────────────── */
+    .admin-card {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+    }
+    .admin-card:last-child { border-bottom: none; }
+    .admin-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .9rem; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .admin-info { flex: 1; min-width: 0; }
+    .admin-name { font-size: .88rem; font-weight: 600; }
+    .admin-email { font-size: .75rem; color: var(--text-3); }
+    .admin-perms { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .perm-tag {
+      font-size: .68rem; font-weight: 600; padding: 2px 8px; border-radius: 980px;
+      background: var(--surface); color: var(--text-2);
+    }
+
+    /* ── UPLOAD ZONE ─────────────────────────────────────────────── */
+    .upload-zone {
+      border: 2px dashed var(--border-2); border-radius: 12px; padding: 22px 16px;
+      text-align: center; cursor: pointer; transition: all .2s; background: var(--surface);
+    }
+    .upload-zone:hover { border-color: var(--brand); background: var(--brand-light); }
+    .upload-zone input { display: none; }
+    .upload-preview { display: none; text-align: center; }
+    .upload-preview img { max-height: 160px; border-radius: 10px; object-fit: contain; }
+
+    /* ── TOAST ───────────────────────────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(6px);
+      background: #1d1d1f; color: #fff; font-size: .84rem; font-weight: 500;
+      padding: 11px 20px; border-radius: 980px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.18);
+      z-index: 9999; opacity: 0; transition: all .28s; pointer-events: none; white-space: nowrap;
+    }
+    .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.ok  { background: var(--s-ok); }
+    .toast.err { background: #ef4444; }
+
+    /* ── EMPTY ───────────────────────────────────────────────────── */
+    .empty-state { text-align: center; padding: 48px 24px; color: var(--text-3); }
+    .empty-state .ico { font-size: 2.5rem; margin-bottom: 10px; }
+    .empty-state p { font-size: .84rem; }
+
+    /* ── INVOICE PRINT ───────────────────────────────────────────── */
+    @media print {
+      .sidebar, .main, .modal-bg, .toast { display: none !important; }
+      #invPrintArea { display: block !important; }
+      body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+    @page { size: A4 portrait; margin: 10mm 14mm; }
+    #invPrintArea { display: none; }
+    .inv-page { background:#fff;width:100%;min-height:257mm;padding:4mm 0 8mm;position:relative;font-family:'Sarabun',var(--font);font-size:12px;color:#333;page-break-after:always; }
+    .inv-page:last-child { page-break-after: avoid; }
+    .inv-corner { position:absolute;top:2mm;right:0;width:22px;height:22px;background:#e0e0e0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#666; }
+    .inv-hdr { display:grid;grid-template-columns:1fr 1fr;align-items:start;margin-bottom:0; }
+    .inv-logo { height:52px;max-width:160px;object-fit:contain;object-position:left top;display:block; }
+    .inv-doc { text-align:right;padding-top:2px; }
+    .inv-doc-title { font-size:17px;font-weight:700;color:#e69f9f;letter-spacing:.01em;line-height:1.2; }
+    .inv-doc-sub { font-size:11px;color:#aaa;margin-top:2px; }
+    .inv-hr { border:none;border-top:1px solid #ddd;margin:8px 0; }
+    .inv-meta { display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start;margin-bottom:12px; }
+    .inv-company { font-size:10px;color:#555;line-height:1.75; }
+    .inv-meta-right { border:1px solid #ddd;border-radius:4px;padding:7px 11px;min-width:195px; }
+    .inv-ref-row { display:grid;grid-template-columns:55px 1fr;gap:2px 8px;padding:2px 0;font-size:11px; }
+    .inv-ref-lbl { color:#bbb; }
+    .inv-ref-val { font-weight:600;color:#222; }
+    .inv-phone-row { display:flex;gap:8px;font-size:11px;margin-top:5px;padding-top:5px;border-top:1px solid #eee; }
+    .inv-phone-lbl { color:#bbb; }
+    .inv-cust-section { margin-bottom:12px; }
+    .inv-cust-lbl { font-size:9.5px;font-weight:700;color:#e69f9f;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px; }
+    .inv-cust-name { font-size:12.5px;font-weight:600;color:#222; }
+    .inv-cust-addr { font-size:10px;color:#555;margin-top:2px;line-height:1.6; }
+    .inv-tbl { width:100%;border-collapse:collapse;margin-bottom:12px;font-size:11px; }
+    .inv-tbl thead tr { background:#fafaf9; }
+    .inv-tbl th { padding:6px 7px;font-size:9.5px;font-weight:700;color:#aaa;border-bottom:1.5px solid #e0dbd8;text-align:left;text-transform:uppercase;letter-spacing:.05em; }
+    .inv-tbl td { padding:8px 7px;border-bottom:1px solid #f2eeeb;vertical-align:top;line-height:1.5; }
+    .td-num { text-align:center;color:#aaa; } .td-c { text-align:center; } .td-r { text-align:right; }
+    .sub-detail { font-size:9.5px;color:#999;margin-top:2px; }
+    .inv-sum-wrap { display:flex;justify-content:flex-end;margin-bottom:12px; }
+    .inv-sum-box { min-width:240px; }
+    .inv-sum-row { display:flex;justify-content:space-between;padding:2.5px 0;font-size:11px; }
+    .inv-sum-row span:first-child { color:#e69f9f; } .inv-sum-row span:last-child { color:#333; }
+    .inv-sum-total { display:flex;justify-content:space-between;padding:6px 0 0;border-top:1.5px solid #e69f9f;margin-top:4px;font-size:14px;font-weight:700;color:#e69f9f; }
+    .inv-words { font-size:11px;color:#777;margin-bottom:12px;font-style:italic; }
+    .inv-note-lbl { font-size:9.5px;font-weight:700;color:#e69f9f;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px; }
+    .inv-note-txt { font-size:10px;color:#555;line-height:1.75; }
+    .inv-footer { font-size:9px;color:#bbb;text-align:center;border-top:1px solid #eee;padding-top:8px;margin-top:12px;line-height:1.8; }
+    .inv-pgnum { font-size:9.5px;color:#ccc;text-align:right;margin-top:5px; }
+    /* Invoice form */
+    .inv-item-card { background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:13px;margin-bottom:10px; }
+    .inv-sum-preview { background:var(--brand-light);border:1.5px solid var(--brand-mid);border-radius:10px;padding:13px 16px; }
+    .inv-sum-line { display:flex;justify-content:space-between;font-size:.84rem;padding:3px 0; }
+    .inv-sum-line-total { display:flex;justify-content:space-between;font-size:1rem;font-weight:700;color:var(--brand);padding-top:8px;margin-top:4px;border-top:1.5px solid var(--brand); }
+
+    /* ── RESPONSIVE ──────────────────────────────────────────────── */
+    @media (max-width: 1100px) { .stats-grid { grid-template-columns: repeat(2,1fr); } .report-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) {
+      :root { --sidebar-w: 0px; }
+      .sidebar { transform: translateX(-240px); transition: transform .3s; }
+      .sidebar.open { transform: translateX(0); --sidebar-w: 240px; }
+      .main { margin-left: 0; }
+      .content { padding: 18px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ─────────────────────────────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    Robe<span>.</span>
+    <br><span class="sb-role">👑 เจ้าของร้าน</span>
+  </div>
+
+  <div class="sb-nav">
+    <button class="sb-item on" data-sec="dashboard" onclick="showSection('dashboard',this)">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      ภาพรวม
+    </button>
+    <button class="sb-item" data-sec="admins" onclick="showSection('admins',this)">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      จัดการแอดมิน
+    </button>
+    <button class="sb-item" data-sec="qrcode" onclick="showSection('qrcode',this)">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="5" height="5"/><rect x="16" y="3" width="5" height="5"/><rect x="3" y="16" width="5" height="5"/><path d="M21 16h-3v3M21 21h-2M14 14h3v3M14 21v-3M14 14v-3"/></svg>
+      QR Code ชำระเงิน
+    </button>
+    <button class="sb-item" data-sec="reports" onclick="showSection('reports',this)">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      รายงาน
+    </button>
+  </div>
+
+    <button class="sb-item" data-sec="dresses" onclick="showSection('dresses',this)">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+      จัดการชุด
+    </button>
+    <button class="sb-item" data-sec="orders" onclick="showSection('orders',this)">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      การจองทั้งหมด
+    </button>
+    <button class="sb-item" data-sec="banners" onclick="showSection('banners',this)">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      แบนเนอร์
+    </button>
+    <button class="sb-item" data-sec="queue" onclick="showSection('queue',this)">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      คิวเช่า
+    </button>
+    <button class="sb-item" data-sec="invoice" onclick="showSection('invoice',this)">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="12" y2="16"/></svg>
+      รายการเช่าชุด
+    </button>
+    <button class="sb-item" data-sec="coupons" onclick="showSection('coupons',this)">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+      ส่วนลด & คูปอง
+    </button>
+    <button class="sb-item" data-sec="settings" onclick="showSection('settings',this)">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      ตั้งค่าร้าน
+    </button>
+  </div>
+
+  <div class="sb-divider"></div>
+  <div class="sb-nav">
+    <a class="sb-item" href="index.html" target="_blank">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      ดูหน้าร้าน
+    </a>
+  </div>
+
+  <div class="sb-user" id="sbUser">
+    <div class="sb-avatar" id="sbAvatar">S</div>
+    <div class="sb-user-info">
+      <div class="sb-user-name" id="sbName">Superadmin</div>
+      <div class="sb-user-role">เจ้าของร้าน</div>
+    </div>
+    <button class="sb-logout" onclick="doLogout()" title="ออกจากระบบ">
+      <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </button>
+  </div>
+</aside>
+
+<!-- ── MAIN ────────────────────────────────────────────────────────────────── -->
+<div class="main">
+  <div class="topbar">
+    <h1 id="pageTitle">ภาพรวม</h1>
+    <div class="topbar-right">
+      <span style="font-size:.78rem;color:var(--text-3)" id="topDate"></span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ════════════════════════════════ DASHBOARD ══════════════════════════════ -->
+    <div class="section on" id="sec-dashboard">
+
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#fff1f2">💰</div>
+          <div class="stat-val" id="statRevenue">฿0</div>
+          <div class="stat-label">รายได้รวมทั้งหมด</div>
+          <div class="stat-sub" id="statRevMonth"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#dbeafe">📋</div>
+          <div class="stat-val" id="statBookings">0</div>
+          <div class="stat-label">การจองทั้งหมด</div>
+          <div class="stat-sub" id="statBookPending"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#d1fae5">👗</div>
+          <div class="stat-val" id="statDresses">0</div>
+          <div class="stat-label">ชุดทั้งหมด</div>
+          <div class="stat-sub" id="statDressAvail"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#ede9fe">👥</div>
+          <div class="stat-val" id="statCustomers">0</div>
+          <div class="stat-label">ลูกค้าทั้งหมด</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+
+        <!-- Recent bookings -->
+        <div class="card">
+          <div class="card-head">
+            <h3>การจองล่าสุด</h3>
+            <button class="btn btn-secondary btn-sm" onclick="showSection('orders')">ดูทั้งหมด</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ชุด</th><th>ลูกค้า</th><th>สถานะ</th><th>ยอด</th></tr></thead>
+              <tbody id="recentBookings"><tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text-3)">ยังไม่มีการจอง</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Dress status summary -->
+        <div class="card">
+          <div class="card-head"><h3>สถานะชุด</h3></div>
+          <div class="card-body">
+            <div class="chart-bar-wrap" id="dressStatusChart">
+              <div class="empty-state"><div class="ico">👗</div><p>ยังไม่มีชุดในระบบ</p></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Admin list quick view -->
+      <div class="card" style="margin-top:20px">
+        <div class="card-head">
+          <h3>แอดมินที่ใช้งาน</h3>
+          <button class="btn btn-primary btn-sm" onclick="showSection('admins')">จัดการแอดมิน</button>
+        </div>
+        <div id="dashAdminList">
+          <div class="empty-state"><div class="ico">👤</div><p>ยังไม่มีแอดมิน</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════ ADMINS ═════════════════════════════════ -->
+    <div class="section" id="sec-admins">
+      <div class="card">
+        <div class="card-head">
+          <h3>แอดมินทั้งหมด</h3>
+          <button class="btn btn-primary" onclick="openAdminModal()">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            เพิ่มแอดมิน
+          </button>
+        </div>
+        <div id="adminList">
+          <div class="empty-state"><div class="ico">👤</div><p>ยังไม่มีแอดมิน กดเพิ่มแอดมินได้เลย</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════ QR CODE ════════════════════════════════ -->
+    <div class="section" id="sec-qrcode">
+      <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <h2 style="font-size:1rem;font-weight:700">QR Code ชำระเงิน</h2>
+          <p style="font-size:.8rem;color:var(--text-2);margin-top:3px">เพิ่มหรือสลับ QR Code ที่ลูกค้าจะเห็นตอนชำระเงิน</p>
+        </div>
+      </div>
+      <div class="qr-grid" id="qrGrid">
+        <div class="add-qr-card" onclick="openQrModal()">
+          <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span style="font-size:.84rem;font-weight:600">เพิ่ม QR Code ใหม่</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════ REPORTS ════════════════════════════════ -->
+    <div class="section" id="sec-reports">
+
+      <!-- Summary row -->
+      <div class="stats-grid" style="margin-bottom:24px" id="reportStats">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#d1fae5">✅</div>
+          <div class="stat-val" id="rptApproved">0</div>
+          <div class="stat-label">จองสำเร็จ (อนุมัติแล้ว)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#fef3c7">⏳</div>
+          <div class="stat-val" id="rptPending">0</div>
+          <div class="stat-label">รอตรวจสอบ</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#fef2f2">❌</div>
+          <div class="stat-val" id="rptCancelled">0</div>
+          <div class="stat-label">ยกเลิก / ปฏิเสธ</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#fff1f2">💸</div>
+          <div class="stat-val" id="rptTotalRev">฿0</div>
+          <div class="stat-label">รายได้ค่าเช่ารวม</div>
+        </div>
+      </div>
+
+      <div class="report-grid">
+
+        <!-- Bookings by dress -->
+        <div class="card">
+          <div class="card-head"><h3>ชุดยอดนิยม (จำนวนจอง)</h3></div>
+          <div class="card-body">
+            <div class="chart-bar-wrap" id="dressByBooking">
+              <div class="empty-state"><p>ยังไม่มีข้อมูลการจอง</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status breakdown donut -->
+        <div class="card">
+          <div class="card-head"><h3>สัดส่วนสถานะการจอง</h3></div>
+          <div class="card-body">
+            <div id="statusBreakdown">
+              <div class="empty-state"><p>ยังไม่มีข้อมูล</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- All bookings table -->
+        <div class="card" style="grid-column:1/-1">
+          <div class="card-head">
+            <h3>ตารางการจองทั้งหมด</h3>
+            <button class="btn btn-secondary btn-sm" onclick="exportCSV()">
+              <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export CSV
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>ชุด</th><th>ลูกค้า</th><th>เบอร์</th>
+                  <th>วันรับ</th><th>วันคืน</th><th>วัน</th>
+                  <th>ค่าเช่า</th><th>มัดจำ</th><th>รวม</th><th>สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="allBookingsTable">
+                <tr><td colspan="11" style="text-align:center;padding:28px;color:var(--text-3)">ยังไม่มีข้อมูลการจอง</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ DRESSES ════════════════════════════════ -->
+    <div class="section" id="sec-dresses">
+      <div class="card">
+        <div class="card-head">
+          <h3>ชุดทั้งหมด (<span id="dressCnt">0</span>)</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input type="text" id="dressQ" placeholder="ค้นหาชุด…" oninput="renderDresses()" style="font-size:.82rem;padding:8px 13px;border:1.5px solid var(--border);border-radius:980px;background:var(--surface);outline:none;font-family:var(--font);width:170px"/>
+            <button class="btn btn-primary btn-sm" onclick="openDressModal()">+ เพิ่มชุด</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>รูป</th><th>ชื่อชุด</th><th>หมวด</th><th>ราคา/วัน</th><th>มัดจำ</th><th>สถานะ</th><th>Actions</th></tr></thead>
+            <tbody id="dressTbl"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ ORDERS ════════════════════════════════ -->
+    <div class="section" id="sec-orders">
+      <div class="card">
+        <div class="card-head">
+          <h3>การจองทั้งหมด</h3>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input type="text" id="orderQ" placeholder="ค้นหา…" oninput="renderOrders()" style="font-size:.82rem;padding:8px 13px;border:1.5px solid var(--border);border-radius:980px;background:var(--surface);outline:none;font-family:var(--font);width:160px"/>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;padding:10px 16px;flex-wrap:wrap;border-bottom:1px solid var(--border)" id="orderTabs">
+          <button class="order-tab on" data-f="all" onclick="setOrderTab(this,'all')">ทั้งหมด</button>
+          <button class="order-tab" data-f="pending_payment" onclick="setOrderTab(this,'pending_payment')">รอชำระ</button>
+          <button class="order-tab" data-f="pending_approval" onclick="setOrderTab(this,'pending_approval')">รออนุมัติ</button>
+          <button class="order-tab" data-f="approved" onclick="setOrderTab(this,'approved')">อนุมัติแล้ว</button>
+          <button class="order-tab" data-f="returned" onclick="setOrderTab(this,'returned')">คืนแล้ว</button>
+          <button class="order-tab" data-f="cancelled" onclick="setOrderTab(this,'cancelled')">ยกเลิก</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>รหัส</th><th>ลูกค้า</th><th>ชุด</th><th>วันรับ</th><th>วันคืน</th><th>ยอดรวม</th><th>สถานะ</th><th>Actions</th></tr></thead>
+            <tbody id="orderTbl"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ BANNERS ════════════════════════════════ -->
+    <div class="section" id="sec-banners">
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-head"><h3>อัปโหลด Banner ใหม่</h3></div>
+        <div class="card-body">
+          <div id="bnDropZone" onclick="document.getElementById('bnFileIn').click()" style="border:2px dashed var(--border-2);border-radius:12px;padding:28px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface)" ondragover="event.preventDefault();this.style.borderColor='var(--brand)'" ondragleave="this.style.borderColor=''" ondrop="bnDrop(event)">
+            <input type="file" id="bnFileIn" accept="image/*" style="display:none" onchange="bnPreview(this.files[0])"/>
+            <div style="font-size:2rem;margin-bottom:6px">🖼️</div>
+            <p style="font-size:.83rem;color:var(--text-2)">คลิกหรือลากรูปมาวางที่นี่</p>
+            <p style="font-size:.75rem;color:var(--text-3);margin-top:4px">JPG, PNG — แนะนำ 1920×800 px</p>
+          </div>
+          <div id="bnPrevWrap" style="display:none;margin-top:12px">
+            <img id="bnPrevImg" src="" style="width:100%;max-height:200px;object-fit:cover;border-radius:10px;border:1px solid var(--border)"/>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+              <div class="field"><label>ข้อความ (ชื่อแบนเนอร์)</label><input type="text" id="bnTitle" placeholder="ชื่อแบนเนอร์…"/></div>
+              <div class="field"><label>ลิงก์ (ถ้ามี)</label><input type="text" id="bnLink" placeholder="https://…"/></div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn btn-primary btn-sm" onclick="saveBanner()">บันทึก Banner</button>
+              <button class="btn btn-secondary btn-sm" onclick="bnClear()">ยกเลิก</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Banners ทั้งหมด (<span id="bnCnt">0</span>)</h3></div>
+        <div id="bnList" style="padding:8px 0"></div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════ QUEUE ════════════════════════════════ -->
+    <div class="section" id="sec-queue">
+      <!-- View toggle -->
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center">
+        <div style="display:flex;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;overflow:hidden">
+          <button id="qvCalBtn" class="btn btn-primary btn-sm" style="border-radius:0" onclick="setQueueView('cal')">📅 ปฏิทิน</button>
+          <button id="qvTblBtn" class="btn btn-secondary btn-sm" style="border-radius:0" onclick="setQueueView('tbl')">📋 ตาราง</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;margin-left:auto">
+          <button class="btn btn-secondary btn-sm" onclick="qShift(-7)">◀ 7 วัน</button>
+          <button class="btn btn-secondary btn-sm" onclick="qShift(0)">วันนี้</button>
+          <button class="btn btn-secondary btn-sm" onclick="qShift(7)">7 วัน ▶</button>
+        </div>
+      </div>
+
+      <!-- Calendar Gantt view -->
+      <div id="queueCalView">
+        <div class="card" style="overflow:auto">
+          <div id="qGantt" style="min-width:700px"></div>
+        </div>
+      </div>
+
+      <!-- Table view -->
+      <div id="queueTblView" style="display:none">
+        <div class="card">
+          <div class="card-head">
+            <h3>ตารางการเช่าและจองชุดทั้งหมด</h3>
+            <div style="display:flex;gap:8px">
+              <input type="text" id="qTblQ" placeholder="ค้นหา…" oninput="renderQueueTable()" style="font-size:.82rem;padding:7px 13px;border:1.5px solid var(--border);border-radius:980px;background:var(--surface);outline:none;font-family:var(--font);width:160px"/>
+              <button class="btn btn-secondary btn-sm" onclick="exportQueueCSV()">Export CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ชุด</th><th>ลูกค้า</th><th>วันรับ</th><th>วันคืน</th><th>วัน</th><th>ยอด</th><th>สถานะ</th><th>Actions</th></tr></thead>
+              <tbody id="qTblBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ COUPONS ════════════════════════════════ -->
+    <div class="section" id="sec-coupons">
+      <div class="card">
+        <div class="card-head">
+          <h3>คูปองส่วนลด</h3>
+          <button class="btn btn-primary btn-sm" onclick="openCouponModal()">+ สร้างโค้ด</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>โค้ด</th><th>ชื่อ</th><th>ส่วนลด</th><th>ซื้อขั้นต่ำ</th><th>ใช้แล้ว/ทั้งหมด</th><th>หมดอายุ</th><th>สถานะ</th><th>Actions</th></tr></thead>
+            <tbody id="couponTbl"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ SETTINGS ════════════════════════════════ -->
+    <div class="section" id="sec-settings">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:900px">
+        <!-- Logo -->
+        <div class="card">
+          <div class="card-head"><h3>โลโก้ร้าน</h3></div>
+          <div class="card-body">
+            <div id="logoPreviewWrap" onclick="document.getElementById('logoFileIn').click()" style="width:160px;height:60px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;margin-bottom:12px;transition:border-color .2s" onmouseover="this.style.borderColor='var(--brand)'" onmouseout="this.style.borderColor='var(--border)'">
+              <img id="logoPreviewImg" src="" style="max-width:100%;max-height:100%;display:none;object-fit:contain"/>
+              <span id="logoPreviewText" style="font-size:.75rem;color:var(--text-3)">คลิกเพื่อเลือกรูป</span>
+            </div>
+            <input type="file" id="logoFileIn" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" style="display:none" onchange="logoPreview(this.files[0])"/>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary btn-sm" onclick="saveLogo()">บันทึกโลโก้</button>
+              <button class="btn btn-secondary btn-sm" onclick="resetLogo()">รีเซ็ต</button>
+            </div>
+          </div>
+        </div>
+        <!-- Shop info -->
+        <div class="card">
+          <div class="card-head"><h3>ข้อมูลร้าน</h3></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div class="field"><label>ชื่อร้าน</label><input type="text" id="shopName" placeholder="Robe Shop"/></div>
+              <div class="field"><label>เบอร์โทรศัพท์</label><input type="text" id="shopPhone" placeholder="02-xxx-xxxx"/></div>
+              <div class="field"><label>LINE ID</label><input type="text" id="shopLine" placeholder="@robeshop"/></div>
+              <div class="field"><label>ที่อยู่</label><textarea id="shopAddr" rows="2" placeholder="ที่อยู่ร้าน…"></textarea></div>
+              <button class="btn btn-primary btn-sm" style="align-self:flex-start" onclick="saveShopInfo()">บันทึกข้อมูล</button>
+            </div>
+          </div>
+        </div>
+        <!-- Change password -->
+        <div class="card" style="grid-column:1/-1">
+          <div class="card-head"><h3>เปลี่ยนรหัสผ่าน</h3></div>
+          <div class="card-body">
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:580px">
+              <div class="field"><label>รหัสผ่านเดิม</label><input type="password" id="pwOld" placeholder="••••••••"/></div>
+              <div class="field"><label>รหัสผ่านใหม่</label><input type="password" id="pwNew" placeholder="••••••••"/></div>
+              <div class="field"><label>ยืนยันรหัสใหม่</label><input type="password" id="pwNew2" placeholder="••••••••"/></div>
+            </div>
+            <button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="doChangePw()">เปลี่ยนรหัสผ่าน</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ INVOICE ════════════════════════════════ -->
+    <div class="section" id="sec-invoice">
+
+      <!-- Page header -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px">
+        <div>
+          <h2 style="font-size:1.18rem;font-weight:700;color:var(--text-1);margin-bottom:3px">รายการเช่าชุด</h2>
+          <p style="font-size:.82rem;color:var(--text-2)">จัดการและพิมพ์ใบเสร็จสำหรับการเช่าชุดทั้งหมด</p>
+        </div>
+        <button class="btn btn-primary" style="gap:8px" onclick="openManualRentalModal()">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          เพิ่มรายการเช่า
+        </button>
+      </div>
+
+      <!-- Filter bar -->
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-body" style="padding:12px 16px">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <div style="position:relative;flex:1;min-width:200px">
+              <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.4;pointer-events:none" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="invSearch" placeholder="ค้นหาชื่อลูกค้า, ชุด, เลขการจอง…" style="width:100%;padding:8px 10px 8px 32px;font-size:.84rem;border:1.5px solid var(--border);border-radius:9px;outline:none;background:var(--surface);font-family:var(--font)" oninput="renderBookingList()">
+            </div>
+            <select id="invStatusFilter" onchange="renderBookingList()" style="padding:8px 12px;font-size:.84rem;border:1.5px solid var(--border);border-radius:9px;background:var(--surface);font-family:var(--font);cursor:pointer;outline:none">
+              <option value="">ทุกสถานะ</option>
+              <option value="pending">รอยืนยัน</option>
+              <option value="confirmed">ยืนยันแล้ว</option>
+              <option value="renting">กำลังเช่า</option>
+              <option value="returned">คืนแล้ว</option>
+              <option value="cancelled">ยกเลิก</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking list -->
+      <div class="card">
+        <div id="invBookingList" style="overflow-x:auto"></div>
+      </div>
+
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ── ADMIN MODAL ──────────────────────────────────────────────────────────── -->
+<div class="modal-bg" id="adminModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="adminModalTitle">เพิ่มแอดมิน</h3>
+      <button class="modal-close" onclick="closeAdminModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field">
+          <label>ชื่อ-นามสกุล *</label>
+          <input type="text" id="aName" placeholder="แอดมิน สมใจ"/>
+        </div>
+        <div class="field">
+          <label>อีเมล *</label>
+          <input type="email" id="aEmail" placeholder="admin@robe.com"/>
+        </div>
+        <div class="field">
+          <label>รหัสผ่าน *</label>
+          <input type="password" id="aPass" placeholder="อย่างน้อย 8 ตัวอักษร"/>
+        </div>
+        <div class="field">
+          <label>สถานะ</label>
+          <select id="aStatus">
+            <option value="active">ใช้งาน</option>
+            <option value="inactive">ปิดใช้งาน</option>
+          </select>
+        </div>
+        <div class="field span2">
+          <label>สิทธิ์การใช้งาน</label>
+          <div class="perm-grid" id="permGrid">
+            <label class="perm-item"><input type="checkbox" value="dashboard"> ภาพรวม</label>
+            <label class="perm-item"><input type="checkbox" value="dresses" checked> จัดการชุด</label>
+            <label class="perm-item"><input type="checkbox" value="orders" checked> การจองทั้งหมด</label>
+            <label class="perm-item"><input type="checkbox" value="queue"> คิวเช่า</label>
+            <label class="perm-item"><input type="checkbox" value="banners"> แบนเนอร์</label>
+            <label class="perm-item"><input type="checkbox" value="coupons"> ส่วนลด & คูปอง</label>
+            <label class="perm-item"><input type="checkbox" value="qrcode"> QR Code ชำระเงิน</label>
+            <label class="perm-item"><input type="checkbox" value="reports"> รายงาน</label>
+            <label class="perm-item"><input type="checkbox" value="settings"> ตั้งค่าร้าน</label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" onclick="closeAdminModal()">ยกเลิก</button>
+        <button class="btn btn-primary" id="adminSaveBtn" onclick="saveAdmin()">บันทึก</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── QR CODE MODAL ─────────────────────────────────────────────────────────── -->
+<div class="modal-bg" id="qrModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="qrModalTitle">เพิ่ม QR Code</h3>
+      <button class="modal-close" onclick="closeQrModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field span2">
+          <label>ชื่อ QR Code (เช่น PromptPay, ธ.กสิกร)</label>
+          <input type="text" id="qrName" placeholder="PromptPay 0812345678"/>
+        </div>
+        <div class="field span2">
+          <label>รูป QR Code *</label>
+          <div class="upload-zone" id="qrUploadZone" onclick="document.getElementById('qrFileInput').click()">
+            <div style="font-size:2rem;margin-bottom:6px">📲</div>
+            <p style="font-size:.82rem;color:var(--text-2)">คลิกเพื่อเลือกรูป<br/><strong style="color:var(--brand)">JPG, PNG</strong></p>
+            <input type="file" id="qrFileInput" accept="image/*" style="display:none" onchange="previewQr(event)"/>
+          </div>
+          <div class="upload-preview" id="qrPreview">
+            <img id="qrPreviewImg" src="" alt="qr"/>
+            <div style="font-size:.75rem;color:var(--brand);cursor:pointer;margin-top:4px" onclick="changeQr()">เปลี่ยนรูป</div>
+          </div>
+        </div>
+        <div class="field span2">
+          <label class="perm-item" style="display:inline-flex;border-radius:12px;padding:10px 14px">
+            <input type="checkbox" id="qrSetActive"> ตั้งเป็น QR Code หลัก (ลูกค้าจะเห็นอันนี้)
+          </label>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" onclick="closeQrModal()">ยกเลิก</button>
+        <button class="btn btn-primary" onclick="saveQr()">บันทึก QR Code</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── DRESS MODAL ────────────────────────────────────────────────────────────── -->
+<div class="modal-bg" id="dressModal" onclick="if(event.target===this)closeDressModal()">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-head"><h3 id="dressModalTitle">เพิ่มชุด</h3><button class="modal-close" onclick="closeDressModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field"><label>ชื่อชุด *</label><input type="text" id="dName" placeholder="ชื่อชุด…"/></div>
+        <div class="field">
+          <label>หมวดหมู่</label>
+          <div style="display:flex;gap:6px">
+            <select id="dCat" style="flex:1"><option value="">-- เลือกหมวด --</option></select>
+            <button type="button" class="btn btn-secondary btn-xs" onclick="toggleNewCat()" title="เพิ่มหมวดใหม่">+</button>
+          </div>
+          <input type="text" id="dNewCat" placeholder="ชื่อหมวดใหม่…" style="display:none;margin-top:5px" onkeydown="if(event.key==='Enter')addNewCat()"/>
+        </div>
+        <div class="field"><label>ราคาเช่า/วัน (฿) *</label><input type="number" id="dPrice" min="0" placeholder="0" oninput="previewDiscount()"/></div>
+        <div class="field"><label>เงินมัดจำ (฿)</label><input type="number" id="dDeposit" min="0" placeholder="0"/></div>
+        <div class="field">
+          <label>ส่วนลด</label>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input type="number" id="dDiscount" min="0" placeholder="0" style="flex:1" oninput="previewDiscount()"/>
+            <div style="display:flex;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;overflow:hidden;flex-shrink:0">
+              <button id="dDiscFixed" type="button" style="font-family:var(--font);font-size:.75rem;font-weight:600;padding:7px 10px;border:none;cursor:pointer;background:var(--brand);color:#fff" onclick="setDiscType('fixed')">฿</button>
+              <button id="dDiscPct" type="button" style="font-family:var(--font);font-size:.75rem;font-weight:600;padding:7px 10px;border:none;cursor:pointer;background:none;color:var(--text-2)" onclick="setDiscType('percent')">%</button>
+            </div>
+          </div>
+          <div id="dDiscPreview" style="font-size:.73rem;color:var(--s-ok);margin-top:3px;display:none"></div>
+        </div>
+        <div class="field">
+          <label>สถานะ</label>
+          <select id="dStatus">
+            <option value="available">ว่าง</option>
+            <option value="booked">ถูกจอง</option>
+            <option value="renting">กำลังเช่า</option>
+            <option value="washing">รอซัก</option>
+            <option value="unavailable">ไม่พร้อม</option>
+          </select>
+        </div>
+        <div class="field"><label>เพศ</label><select id="dGender"><option value="female">หญิง</option><option value="male">ชาย</option><option value="unisex">Unisex</option></select></div>
+
+        <!-- Sizes -->
+        <div class="field span2">
+          <label>ไซซ์ที่มี</label>
+          <div id="dSizeGrid" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px"></div>
+          <div style="display:flex;gap:6px">
+            <input type="text" id="dNewSize" placeholder="ไซซ์เพิ่มเติม เช่น 32, XL…" style="flex:1"/>
+            <button type="button" class="btn btn-secondary btn-xs" onclick="addCustomSize()">เพิ่ม</button>
+          </div>
+        </div>
+
+        <!-- Colors -->
+        <div class="field span2">
+          <label>สีที่มี</label>
+          <div id="dColorPicker">
+            <div id="dColorPresets" style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px"></div>
+            <div id="dColorSelected" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px;min-height:24px"></div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <input type="color" id="dColorCustom" value="#e63946" style="width:34px;height:34px;border:none;border-radius:8px;cursor:pointer;padding:2px;flex-shrink:0"/>
+              <button type="button" onclick="dAddCustomColor()" class="btn btn-secondary btn-xs">+ เพิ่มสีเอง</button>
+              <span style="font-size:.72rem;color:var(--text-3)">คลิกสีเพื่อเลือก/ยกเลิก</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field span2"><label>รายละเอียด</label><textarea id="dDesc" rows="2" placeholder="รายละเอียดชุด…"></textarea></div>
+
+        <!-- Multi-image upload -->
+        <div class="field span2">
+          <label>รูปภาพ (เลือกได้หลายรูป)</label>
+          <input type="file" id="dImgIn" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.jfif,.bmp,.heic,.heif" multiple style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" onchange="dAddImages(this.files)"/>
+          <label for="dImgIn" id="dDropZone" ondragover="event.preventDefault();this.style.borderColor='var(--brand)';this.style.background='var(--brand-light)'" ondragleave="this.style.borderColor='';this.style.background='var(--surface)'" ondrop="this.style.borderColor='';this.style.background='var(--surface)';dDropImages(event)" style="display:block;border:2px dashed var(--border-2);border-radius:10px;padding:20px 16px;text-align:center;cursor:pointer;background:var(--surface);transition:border-color .2s,background .2s">
+            <div style="font-size:1.8rem;margin-bottom:6px">🖼️</div>
+            <p style="font-size:.82rem;font-weight:500;color:var(--text-2)">คลิกเพื่อเลือกรูป</p>
+            <p style="font-size:.74rem;color:var(--text-3);margin-top:3px">หรือลากรูปมาวางที่นี่ · รองรับ JPG, PNG, WebP, GIF, JFIF, HEIC</p>
+          </label>
+          <div id="dImgGrid" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>
+          <p id="dImgHint" style="font-size:.72rem;color:var(--text-3);margin-top:5px;display:none">คลิกรูปเพื่อตั้งเป็น <strong>รูปปก</strong> · กด ✕ เพื่อลบ</p>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" onclick="closeDressModal()">ยกเลิก</button>
+        <button class="btn btn-primary" onclick="saveDress()">บันทึกชุด</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── COUPON MODAL ──────────────────────────────────────────────────────────── -->
+<div class="modal-bg" id="couponModal">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-head"><h3 id="couponModalTitle">สร้างโค้ดส่วนลด</h3><button class="modal-close" onclick="closeCouponModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field"><label>โค้ด * (ตัวพิมพ์ใหญ่)</label><input type="text" id="cpCode" placeholder="SAVE100" oninput="this.value=this.value.toUpperCase()"/></div>
+        <div class="field"><label>ชื่อโค้ด</label><input type="text" id="cpName" placeholder="ลด 100 บาท…"/></div>
+        <div class="field">
+          <label>ประเภทส่วนลด</label>
+          <div style="display:flex;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;overflow:hidden">
+            <button id="cpTFixed" class="btn btn-primary btn-sm" style="flex:1;border-radius:0" onclick="setCpType('fixed')">฿ คงที่</button>
+            <button id="cpTPct" class="btn btn-secondary btn-sm" style="flex:1;border-radius:0" onclick="setCpType('percent')">% เปอร์เซ็นต์</button>
+          </div>
+        </div>
+        <div class="field"><label>มูลค่า *</label><input type="number" id="cpValue" min="0" placeholder="0"/></div>
+        <div class="field"><label>ซื้อขั้นต่ำ (฿)</label><input type="number" id="cpMin" min="0" placeholder="0"/></div>
+        <div class="field"><label>ใช้ได้สูงสุด (ครั้ง)</label><input type="number" id="cpMax" min="0" placeholder="ไม่จำกัด"/></div>
+        <div class="field"><label>วันหมดอายุ</label><input type="date" id="cpExpiry"/></div>
+        <div class="field"><label class="perm-item" style="display:inline-flex;border-radius:10px;padding:8px 12px"><input type="checkbox" id="cpActive" checked> เปิดใช้งาน</label></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" onclick="closeCouponModal()">ยกเลิก</button>
+        <button class="btn btn-primary" onclick="saveCoupon()">บันทึก</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ORDER DETAIL MODAL ────────────────────────────────────────────────────── -->
+<div class="modal-bg" id="orderModal" onclick="if(event.target===this)closeOrderModal()">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-head"><h3 id="orderModalTitle">รายละเอียดการจอง</h3><button class="modal-close" onclick="closeOrderModal()">✕</button></div>
+    <div class="modal-body" id="orderModalBody"></div>
+  </div>
+</div>
+
+<!-- ── RECEIPT MODAL ─────────────────────────────────────────────────────────── -->
+<div class="modal-bg" id="invModal" onclick="if(event.target===this)closeReceiptModal()">
+  <div class="modal" style="max-width:820px;max-height:92vh;overflow-y:auto">
+    <div class="modal-head" style="position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--border)">
+      <h3 id="invModalTitle">พิมพ์ใบเสร็จ</h3>
+      <button class="modal-close" onclick="closeReceiptModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+        <!-- Left -->
+        <div>
+          <div class="card" style="margin-bottom:13px">
+            <div class="card-head"><h3>ข้อมูลใบเสร็จ</h3></div>
+            <div class="card-body">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <div class="field"><label>เลขที่ใบเสร็จ</label><input type="text" id="invNo" placeholder="RCP-2026-05-001"/></div>
+                <div class="field"><label>วันที่</label><input type="date" id="invDate"/></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+                <div class="field"><label>ผู้ขาย / แอดมิน</label><input type="text" id="invSeller" placeholder="ชื่อผู้ขาย"/></div>
+                <div class="field"><label>เบอร์โทรร้าน</label><input type="text" id="invPhone" placeholder="0x-xxx-xxxx"/></div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:13px">
+            <div class="card-head"><h3>ข้อมูลลูกค้า</h3></div>
+            <div class="card-body">
+              <div class="field"><label>ชื่อ-นามสกุล</label><input type="text" id="invCustName" placeholder="ชื่อลูกค้า"/></div>
+              <div class="field" style="margin-top:10px"><label>เบอร์โทรศัพท์</label><input type="text" id="invCustPhone" placeholder="0x-xxx-xxxx"/></div>
+              <div class="field" style="margin-top:10px"><label>ที่อยู่</label><textarea id="invCustAddr" rows="2" placeholder="ที่อยู่ (ถ้ามี)…"></textarea></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>หมายเหตุ</h3></div>
+            <div class="card-body">
+              <textarea id="invNote" rows="3" placeholder="หมายเหตุเพิ่มเติม (ไม่บังคับ)…"></textarea>
+            </div>
+          </div>
+        </div>
+        <!-- Right -->
+        <div>
+          <div class="card" style="margin-bottom:13px">
+            <div class="card-head">
+              <h3>รายการชุดที่เช่า</h3>
+              <button class="btn btn-secondary btn-xs" onclick="invAddItem()">+ เพิ่มรายการ</button>
+            </div>
+            <div class="card-body"><div id="invItemsWrap"></div></div>
+          </div>
+          <div class="card" style="margin-bottom:13px">
+            <div class="card-head"><h3>สรุปยอด</h3></div>
+            <div class="card-body">
+              <div style="background:var(--brand-light);border:1.5px solid #fda4af;border-radius:10px;padding:13px 16px">
+                <div style="display:flex;justify-content:space-between;font-size:.84rem;padding:3px 0"><span>ค่าเช่าชุดรวม</span><span id="invSubRent">฿0.00</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:.84rem;padding:3px 0"><span>เงินมัดจำรวม</span><span id="invSubDep">฿0.00</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:1rem;font-weight:700;color:var(--brand);padding-top:8px;margin-top:4px;border-top:1.5px solid var(--brand)"><span>รวมทั้งสิ้น</span><span id="invGrand">฿0.00</span></div>
+              </div>
+              <p id="invWords" style="font-size:.76rem;color:var(--text-3);font-style:italic;text-align:center;margin-top:10px">( ศูนย์บาทถ้วน )</p>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;padding:13px;font-size:.94rem;border-radius:12px;gap:9px" onclick="doPrintInvoice()">
+            <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            พิมพ์ใบเสร็จ / บันทึก PDF (A4)
+          </button>
+          <p style="text-align:center;font-size:.73rem;color:var(--text-3);margin-top:7px">พิมพ์ 2 ชุด — ต้นฉบับ + สำเนา · ขนาด A4</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CATALOG MODAL (Manual Rental) ──────────────────────────────────────────── -->
+<div class="modal-bg" id="catalogModal">
+  <div class="modal" style="max-width:960px;max-height:92vh;display:flex;flex-direction:column;padding:0">
+    <div class="modal-head" style="flex-shrink:0">
+      <h3>เลือกชุด — เพิ่มรายการเช่า</h3>
+      <button class="modal-close" onclick="closeCatalogModal()">✕</button>
+    </div>
+    <div class="modal-body" style="flex:1;overflow-y:auto">
+      <div style="position:relative;margin-bottom:14px">
+        <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.4;pointer-events:none" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="catSearch" placeholder="ค้นหาชุด…" style="width:100%;padding:9px 12px 9px 33px;font-size:.85rem;border:1.5px solid var(--border);border-radius:10px;outline:none;background:var(--surface);font-family:var(--font)" oninput="renderCatalogDresses()">
+      </div>
+      <div id="catDressGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;margin-bottom:16px"></div>
+      <div id="catCartWrap" style="display:none">
+        <div style="font-size:.78rem;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;padding-top:4px;border-top:1px solid var(--border)">รายการที่เลือก</div>
+        <div id="catCartList"></div>
+      </div>
+    </div>
+    <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:#fff">
+      <span id="catCartCount" style="font-size:.85rem;color:var(--text-2)">ยังไม่ได้เลือกชุด</span>
+      <button class="btn btn-primary" onclick="proceedToReceiptFromCart()" id="catProceedBtn" style="gap:8px" disabled>
+        ดำเนินการต่อ →
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADD DRESS TO CART MODAL ────────────────────────────────────────────────── -->
+<div class="modal-bg" id="addDressModal" onclick="if(event.target===this)closeAddDressModal()">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-head">
+      <h3 id="addDressTitle">กำหนดรายละเอียดชุด</h3>
+      <button class="modal-close" onclick="closeAddDressModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="addDressPreview" style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:12px;background:var(--surface);border-radius:10px"></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="field"><label>สี</label><input type="text" id="addDressColor" placeholder="สี…"/></div>
+          <div class="field"><label>ไซซ์</label><input type="text" id="addDressSize" placeholder="ไซซ์…"/></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="field"><label>วันรับชุด *</label><input type="date" id="addDressPickup" oninput="addDressAutoCalcDays()"/></div>
+          <div class="field"><label>วันคืนชุด *</label><input type="date" id="addDressRet" oninput="addDressAutoCalcDays()"/></div>
+        </div>
+        <div style="display:grid;grid-template-columns:52px 1fr 1fr;gap:10px">
+          <div class="field"><label>วัน</label><input type="number" id="addDressDays" value="1" min="1" style="text-align:center" oninput="addDressCalcTotal()"/></div>
+          <div class="field"><label>ค่าเช่า/วัน (฿)</label><input type="number" id="addDressPPD" min="0" step="1" placeholder="0" oninput="addDressCalcTotal()"/></div>
+          <div class="field"><label>มัดจำ (฿)</label><input type="number" id="addDressDeposit" min="0" step="1" placeholder="0"/></div>
+        </div>
+        <div class="field"><label>ค่าเช่ารวม (฿)</label><input type="number" id="addDressTotal" min="0" step="1" placeholder="คำนวณอัตโนมัติ"/></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-top:16px;gap:8px" onclick="confirmAddDress()">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        เพิ่มลงรายการ
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="invPrintArea"></div>
+
+<script>
+// ── Storage helpers ───────────────────────────────────────────────────────────
+const ls = {
+  get: (k, def) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? def; } catch { return def; } },
+  set: (k, v)   => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+let CURRENT_ADMIN_USER = null;
+
+function canUseSection(sec) {
+  if (!CURRENT_ADMIN_USER) return false;
+  if (CURRENT_ADMIN_USER.role === 'superadmin') return true;
+  if (sec === 'dashboard' || sec === 'admins') return false;
+  return !!window.AdminAccess?.hasPerm(CURRENT_ADMIN_USER, sec);
+}
+
+function sectionUrl(sec) {
+  return window.AdminAccess?.PERM_URLS?.[sec] || 'dashboard.html';
+}
+
+function firstAllowedSection() {
+  return [...document.querySelectorAll('.sb-item[data-sec]')]
+    .map(btn => btn.dataset.sec)
+    .find(sec => canUseSection(sec)) || '';
+}
+
+function applyPermissionUI() {
+  document.querySelectorAll('.sb-item[data-sec]').forEach(btn => {
+    btn.hidden = !canUseSection(btn.dataset.sec);
+  });
+
+  document.querySelectorAll('[onclick]').forEach(el => {
+    if (!canUseSection('admins') && el.getAttribute('onclick')?.includes("showSection('admins'")) {
+      el.hidden = true;
+    }
+  });
+
+  const roleEl = document.querySelector('.sb-role');
+  if (roleEl) roleEl.textContent = CURRENT_ADMIN_USER?.role === 'superadmin' ? 'เจ้าของร้าน' : 'ผู้ดูแลระบบ';
+  const userRoleEl = document.querySelector('.sb-user-role');
+  if (userRoleEl) userRoleEl.textContent = CURRENT_ADMIN_USER?.role === 'superadmin' ? 'เจ้าของร้าน' : 'ผู้ดูแลระบบ';
+}
+
+// ── Auth check ────────────────────────────────────────────────────────────────
+(function checkAuth() {
+  const u = window.AdminAccess?.currentUser?.() || ls.get('dr_user', null);
+  if (!u || !['admin', 'superadmin'].includes(u.role)) {
+    location.href = 'auth.html?next=' + encodeURIComponent('superadmin.html' + location.hash);
+    return;
+  }
+  if (u.role === 'admin' && u.status !== 'active') {
+    localStorage.setItem('dr_admin_notice', 'บัญชีแอดมินนี้ถูกปิดใช้งาน');
+    location.href = 'index.html';
+    return;
+  }
+  CURRENT_ADMIN_USER = u;
+  const init = (u.name || u.email || 'S').charAt(0).toUpperCase();
+  document.getElementById('sbAvatar').textContent = init;
+  document.getElementById('sbName').textContent   = u.name || u.email || 'Superadmin';
+  applyPermissionUI();
+})();
+
+function doLogout() {
+  localStorage.removeItem('dr_user');
+  localStorage.removeItem('dr_token');
+  location.href = 'auth.html';
+}
+
+// ── Section switching ─────────────────────────────────────────────────────────
+const TITLES = {
+  dashboard:'ภาพรวม', admins:'จัดการแอดมิน', qrcode:'QR Code ชำระเงิน', reports:'รายงาน',
+  dresses:'จัดการชุด', orders:'การจองทั้งหมด', queue:'คิวเช่า & ตารางจอง',
+  banners:'แบนเนอร์', invoice:'รายการเช่าชุด', coupons:'ส่วนลด & คูปอง', settings:'ตั้งค่าร้าน'
+};
+
+function showSection(sec, el) {
+  if (!canUseSection(sec)) {
+    const fallback = firstAllowedSection();
+    if (fallback && fallback !== sec) {
+      showSection(fallback);
+      return;
+    }
+    location.href = sectionUrl(sec);
+    return;
+  }
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.sb-item[data-sec]').forEach(b => b.classList.remove('on'));
+  const section = document.getElementById('sec-' + sec);
+  if (!section) {
+    location.href = sectionUrl(sec);
+    return;
+  }
+  section.classList.add('on');
+  document.getElementById('pageTitle').textContent = TITLES[sec] || sec;
+  if (location.hash !== '#' + sec) history.replaceState(null, '', '#' + sec);
+  if (el) el.classList.add('on');
+  else {
+    const btn = document.querySelector(`.sb-item[data-sec="${sec}"]`);
+    if (btn) btn.classList.add('on');
+  }
+  if (sec === 'dashboard') buildDashboard();
+  if (sec === 'admins')    renderAdmins();
+  if (sec === 'qrcode')    renderQrGrid();
+  if (sec === 'reports')   buildReports();
+  if (sec === 'dresses')   { buildCatSelect(); renderDresses(); }
+  if (sec === 'orders')    renderOrders();
+  if (sec === 'queue')     { buildQueueGantt(); renderQueueTable(); }
+  if (sec === 'banners')   renderBanners();
+  if (sec === 'invoice')   loadInvoiceSection();
+  if (sec === 'coupons')   renderCoupons();
+  if (sec === 'settings')  loadSettings();
+}
+
+// ── Date display ──────────────────────────────────────────────────────────────
+const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function formatDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()+543}`;
+}
+const now = new Date();
+document.getElementById('topDate').textContent = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()+543}`;
+
+// ── Status map ────────────────────────────────────────────────────────────────
+const STATUS_LABELS = {
+  pending_payment:  { lbl:'รอชำระ',     cls:'b-bk' },
+  pending_approval: { lbl:'รออนุมัติ',  cls:'b-rn' },
+  approved:         { lbl:'อนุมัติแล้ว', cls:'b-ok' },
+  cancelled:        { lbl:'ยกเลิก',     cls:'b-na' },
+  rejected:         { lbl:'ปฏิเสธ',     cls:'b-na' },
+  returned:         { lbl:'คืนแล้ว',    cls:'b-purple' }
+};
+function BookingBadge(status) {
+  const s = STATUS_LABELS[status] || { lbl: status || '?', cls: 'b-na' };
+  return `<span class="badge ${s.cls}"><span class="dot"></span>${s.lbl}</span>`;
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function buildDashboard() {
+  const bookings  = ls.get('dr_bookings', []);
+  const dresses   = ls.get('robe_dresses', []);
+  const customers = ls.get('dr_users', []);
+  const admins    = ls.get('dr_admins', []);
+
+  // Stats
+  const totalRevenue = bookings.filter(b => b.status === 'approved' || b.status === 'returned')
+    .reduce((s, b) => s + (b.rent || 0), 0);
+  const pending = bookings.filter(b => b.status === 'pending_payment' || b.status === 'pending_approval').length;
+  const avail   = dresses.filter(d => d.status === 'available').length;
+
+  document.getElementById('statRevenue').textContent   = '฿' + totalRevenue.toLocaleString();
+  document.getElementById('statBookings').textContent  = bookings.length;
+  document.getElementById('statDresses').textContent   = dresses.length;
+  document.getElementById('statCustomers').textContent = customers.length;
+  if (pending)    document.getElementById('statBookPending').textContent = `${pending} รอดำเนินการ`;
+  if (dresses.length) document.getElementById('statDressAvail').textContent = `${avail} ว่างพร้อมเช่า`;
+
+  // Recent bookings (last 5)
+  const recent = [...bookings].reverse().slice(0, 5);
+  const tbody  = document.getElementById('recentBookings');
+  tbody.innerHTML = recent.length
+    ? recent.map(b => `<tr>
+        <td style="font-size:.82rem;font-weight:500;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${b.dressName || '—'}</td>
+        <td style="font-size:.82rem">${b.name || '—'}</td>
+        <td>${BookingBadge(b.status)}</td>
+        <td style="font-size:.82rem;font-weight:600;color:var(--brand)">฿${Number(b.total||0).toLocaleString()}</td>
+      </tr>`).join('')
+    : `<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text-3)">ยังไม่มีการจอง</td></tr>`;
+
+  // Dress status chart
+  const statusCount = {};
+  dresses.forEach(d => { statusCount[d.status] = (statusCount[d.status]||0) + 1; });
+  const sLabels = { available:'ว่าง', booked:'ถูกจอง', renting:'กำลังเช่า', washing:'รอซัก', unavailable:'ไม่พร้อม' };
+  const sColors = { available:'#10b981', booked:'#d97706', renting:'#2563eb', washing:'#7c3aed', unavailable:'#9ca3af' };
+  const maxCount = Math.max(...Object.values(statusCount), 1);
+  const chartEl  = document.getElementById('dressStatusChart');
+  chartEl.innerHTML = Object.entries(statusCount).length
+    ? Object.entries(statusCount).map(([st, cnt]) => `
+        <div class="chart-row">
+          <span class="chart-label">${sLabels[st]||st}</span>
+          <div class="chart-bar-outer">
+            <div class="chart-bar-inner" style="width:${(cnt/maxCount*100).toFixed(1)}%;background:${sColors[st]||'#6366f1'}"></div>
+          </div>
+          <span class="chart-val">${cnt}</span>
+        </div>`).join('')
+    : `<div class="empty-state"><div class="ico">👗</div><p>ยังไม่มีชุดในระบบ</p></div>`;
+
+  // Admin quick list
+  const dashAdm = document.getElementById('dashAdminList');
+  dashAdm.innerHTML = admins.length
+    ? admins.map(a => adminCardHTML(a)).join('')
+    : `<div class="empty-state"><div class="ico">👤</div><p>ยังไม่มีแอดมิน</p></div>`;
+}
+
+// ── ADMINS ────────────────────────────────────────────────────────────────────
+const PERM_LABELS = {
+  dashboard:'ภาพรวม', dresses:'จัดการชุด', orders:'การจอง', queue:'คิวเช่า',
+  banners:'แบนเนอร์', coupons:'คูปอง', qrcode:'QR Code', reports:'รายงาน', settings:'ตั้งค่าร้าน'
+};
+const AVATAR_COLORS = ['#e69f9f','#7c3aed','#2563eb','#10b981','#d97706','#0891b2'];
+
+function adminCardHTML(a, idx) {
+  const color  = AVATAR_COLORS[idx % AVATAR_COLORS.length] || '#6366f1';
+  const init   = (a.name || a.email || '?').charAt(0).toUpperCase();
+  const perms  = (a.permissions || []).map(p => `<span class="perm-tag">${PERM_LABELS[p]||p}</span>`).join('');
+  const active = a.status === 'active';
+  return `<div class="admin-card">
+    <div class="admin-avatar" style="background:${color}">${init}</div>
+    <div class="admin-info">
+      <div class="admin-name">${a.name || '—'}
+        ${a.role==='superadmin' ? `<span class="badge b-purple" style="margin-left:6px;font-size:.65rem">เจ้าของ</span>` : ''}
+        <span class="badge ${active?'b-ok':'b-na'}" style="margin-left:4px;font-size:.65rem">${active?'ใช้งาน':'ปิด'}</span>
+      </div>
+      <div class="admin-email">${a.email || '—'}</div>
+      <div class="admin-perms">${perms}</div>
+    </div>
+    ${a.role !== 'superadmin' ? `
+    <div style="display:flex;flex-direction:column;gap:5px">
+      <button class="btn btn-secondary btn-xs" onclick="editAdmin('${a.id}')">แก้ไข</button>
+      <button class="btn btn-danger btn-xs" onclick="deleteAdmin('${a.id}')">ลบ</button>
+    </div>` : ''}
+  </div>`;
+}
+
+function renderAdmins() {
+  const admins = ls.get('dr_admins', []);
+  const el = document.getElementById('adminList');
+  el.innerHTML = admins.length
+    ? admins.map((a,i) => adminCardHTML(a,i)).join('')
+    : `<div class="empty-state"><div class="ico">👤</div><p>ยังไม่มีแอดมิน กดเพิ่มแอดมินได้เลย</p></div>`;
+}
+
+let editAdminId = null;
+
+function openAdminModal(id) {
+  editAdminId = id || null;
+  document.getElementById('adminModalTitle').textContent = id ? 'แก้ไขแอดมิน' : 'เพิ่มแอดมิน';
+  const modal = document.getElementById('adminModal');
+
+  // Reset
+  ['aName','aEmail','aPass'].forEach(x => document.getElementById(x).value = '');
+  document.getElementById('aStatus').value = 'active';
+  document.querySelectorAll('#permGrid input').forEach(cb => { cb.checked = cb.value === 'dresses' || cb.value === 'orders'; });
+
+  if (id) {
+    const admins = ls.get('dr_admins', []);
+    const a = admins.find(x => x.id === id);
+    if (a) {
+      document.getElementById('aName').value   = a.name || '';
+      document.getElementById('aEmail').value  = a.email || '';
+      document.getElementById('aStatus').value = a.status || 'active';
+      document.querySelectorAll('#permGrid input').forEach(cb => { cb.checked = (a.permissions||[]).includes(cb.value); });
+    }
+  }
+  modal.classList.add('open');
+}
+
+function closeAdminModal() { document.getElementById('adminModal').classList.remove('open'); }
+
+function saveAdmin() {
+  const name  = document.getElementById('aName').value.trim();
+  const email = document.getElementById('aEmail').value.trim();
+  const pass  = document.getElementById('aPass').value;
+  const status = document.getElementById('aStatus').value;
+
+  if (!name || !email) { toast('กรุณากรอกชื่อและอีเมล', 'err'); return; }
+  if (!editAdminId && pass.length < 8) { toast('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร', 'err'); return; }
+
+  const perms = [...document.querySelectorAll('#permGrid input:checked')].map(c => c.value);
+  const admins = ls.get('dr_admins', []);
+
+  if (editAdminId) {
+    const idx = admins.findIndex(a => a.id === editAdminId);
+    if (idx !== -1) {
+      admins[idx] = { ...admins[idx], name, email, status, permissions: perms };
+      if (pass) admins[idx].password = pass;
+    }
+    toast('อัปเดตแอดมินแล้ว', 'ok');
+  } else {
+    if (admins.find(a => a.email === email)) { toast('อีเมลนี้ถูกใช้แล้ว', 'err'); return; }
+    admins.push({ id: 'A-' + Date.now(), name, email, password: pass, status, role: 'admin', permissions: perms, createdAt: new Date().toISOString() });
+    toast('เพิ่มแอดมินแล้ว', 'ok');
+  }
+
+  ls.set('dr_admins', admins);
+  closeAdminModal();
+  renderAdmins();
+}
+
+function editAdmin(id) { openAdminModal(id); }
+
+function deleteAdmin(id) {
+  if (!confirm('ลบแอดมินนี้?')) return;
+  const admins = ls.get('dr_admins', []).filter(a => a.id !== id);
+  ls.set('dr_admins', admins);
+  renderAdmins();
+  toast('ลบแอดมินแล้ว');
+}
+
+// ── QR CODE ───────────────────────────────────────────────────────────────────
+let qrPendingImage = null;
+let editQrId = null;
+
+function renderQrGrid() {
+  const list = ls.get('robe_qrcode', []);
+  const grid = document.getElementById('qrGrid');
+
+  const cards = list.map(q => {
+    const isActive = !!q.active;
+    return `<div class="qr-card ${isActive ? 'active-qr' : ''}">
+      <div class="qr-img-box">
+        ${q.imageUrl ? `<img data-qr-img="${q.id}" alt="${q.name}">` : `<span style="font-size:2.5rem">📲</span>`}
+      </div>
+      <div class="qr-name">${q.name || 'QR Code'}</div>
+      <div class="qr-status">
+        ${isActive ? `<span class="badge b-ok"><span class="dot"></span>ใช้งานอยู่</span>` : `<span class="badge b-na"><span class="dot"></span>ไม่ได้ใช้</span>`}
+      </div>
+      <div class="qr-actions">
+        ${!isActive ? `<button class="btn btn-secondary btn-xs" onclick="setActiveQr('${q.id}')">ตั้งเป็นหลัก</button>` : `<button class="btn btn-primary btn-xs" disabled>หลัก</button>`}
+        <button class="btn btn-secondary btn-xs" onclick="editQr('${q.id}')">แก้ไข</button>
+        <button class="btn btn-danger btn-xs" onclick="deleteQr('${q.id}')">ลบ</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  grid.innerHTML = cards + `<div class="add-qr-card" onclick="openQrModal()">
+    <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <span style="font-size:.84rem;font-weight:600">เพิ่ม QR Code ใหม่</span>
+  </div>`;
+
+  // Set images via DOM (base64-safe)
+  grid.querySelectorAll('img[data-qr-img]').forEach(img => {
+    const qr = list.find(q => q.id === img.dataset.qrImg);
+    if (qr?.imageUrl) img.src = qr.imageUrl;
+  });
+}
+
+function openQrModal(id) {
+  editQrId = id || null;
+  qrPendingImage = null;
+  document.getElementById('qrModalTitle').textContent = id ? 'แก้ไข QR Code' : 'เพิ่ม QR Code';
+  document.getElementById('qrName').value = '';
+  document.getElementById('qrSetActive').checked = false;
+  document.getElementById('qrUploadZone').style.display = 'block';
+  document.getElementById('qrPreview').style.display = 'none';
+
+  if (id) {
+    const list = ls.get('robe_qrcode', []);
+    const q = list.find(x => x.id === id);
+    if (q) {
+      document.getElementById('qrName').value = q.name || '';
+      document.getElementById('qrSetActive').checked = !!q.active;
+      if (q.imageUrl) {
+        document.getElementById('qrUploadZone').style.display = 'none';
+        document.getElementById('qrPreview').style.display = 'block';
+        const pImg = document.getElementById('qrPreviewImg');
+        pImg.src = q.imageUrl;
+        qrPendingImage = q.imageUrl;
+      }
+    }
+  }
+  document.getElementById('qrModal').classList.add('open');
+}
+
+function closeQrModal() { document.getElementById('qrModal').classList.remove('open'); }
+
+function previewQr(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    qrPendingImage = ev.target.result;
+    document.getElementById('qrUploadZone').style.display = 'none';
+    document.getElementById('qrPreview').style.display = 'block';
+    document.getElementById('qrPreviewImg').src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function changeQr() {
+  qrPendingImage = null;
+  document.getElementById('qrUploadZone').style.display = 'block';
+  document.getElementById('qrPreview').style.display = 'none';
+  document.getElementById('qrFileInput').value = '';
+}
+
+function saveQr() {
+  const name     = document.getElementById('qrName').value.trim() || 'QR Code';
+  const setActive = document.getElementById('qrSetActive').checked;
+
+  if (!qrPendingImage && !editQrId) { toast('กรุณาอัปโหลดรูป QR Code', 'err'); return; }
+
+  let list = ls.get('robe_qrcode', []);
+
+  if (setActive) list.forEach(q => q.active = false);
+
+  if (editQrId) {
+    const idx = list.findIndex(q => q.id === editQrId);
+    if (idx !== -1) {
+      list[idx] = { ...list[idx], name, active: setActive };
+      if (qrPendingImage && qrPendingImage !== list[idx].imageUrl) list[idx].imageUrl = qrPendingImage;
+    }
+    toast('อัปเดต QR Code แล้ว', 'ok');
+  } else {
+    list.push({ id: 'QR-' + Date.now(), name, imageUrl: qrPendingImage, active: setActive, createdAt: new Date().toISOString() });
+    toast('เพิ่ม QR Code แล้ว', 'ok');
+  }
+
+  ls.set('robe_qrcode', list);
+  closeQrModal();
+  renderQrGrid();
+}
+
+function editQr(id) { openQrModal(id); }
+
+function setActiveQr(id) {
+  let list = ls.get('robe_qrcode', []);
+  list.forEach(q => q.active = q.id === id);
+  ls.set('robe_qrcode', list);
+  renderQrGrid();
+  toast('ตั้ง QR Code หลักแล้ว', 'ok');
+}
+
+function deleteQr(id) {
+  if (!confirm('ลบ QR Code นี้?')) return;
+  const list = ls.get('robe_qrcode', []).filter(q => q.id !== id);
+  ls.set('robe_qrcode', list);
+  renderQrGrid();
+  toast('ลบ QR Code แล้ว');
+}
+
+// ── REPORTS ───────────────────────────────────────────────────────────────────
+function buildReports() {
+  const bookings = ls.get('dr_bookings', []);
+
+  // Summary stats
+  const approved  = bookings.filter(b => b.status === 'approved' || b.status === 'returned').length;
+  const pending   = bookings.filter(b => b.status === 'pending_payment' || b.status === 'pending_approval').length;
+  const cancelled = bookings.filter(b => b.status === 'cancelled' || b.status === 'rejected').length;
+  const totalRev  = bookings.filter(b => b.status === 'approved' || b.status === 'returned').reduce((s,b) => s+(b.rent||0), 0);
+
+  document.getElementById('rptApproved').textContent  = approved;
+  document.getElementById('rptPending').textContent   = pending;
+  document.getElementById('rptCancelled').textContent = cancelled;
+  document.getElementById('rptTotalRev').textContent  = '฿' + totalRev.toLocaleString();
+
+  // Popular dresses
+  const dressCnt = {};
+  bookings.forEach(b => { if (b.dressName) dressCnt[b.dressName] = (dressCnt[b.dressName]||0) + 1; });
+  const sorted  = Object.entries(dressCnt).sort((a,b) => b[1]-a[1]).slice(0, 6);
+  const maxCnt  = sorted[0]?.[1] || 1;
+  document.getElementById('dressByBooking').innerHTML = sorted.length
+    ? sorted.map(([name, cnt]) => `
+        <div class="chart-row">
+          <span class="chart-label" title="${name}">${name}</span>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:${(cnt/maxCnt*100).toFixed(1)}%"></div></div>
+          <span class="chart-val">${cnt} ครั้ง</span>
+        </div>`).join('')
+    : `<div class="empty-state"><p>ยังไม่มีข้อมูลการจอง</p></div>`;
+
+  // Status breakdown
+  const statusCnt = {};
+  bookings.forEach(b => { statusCnt[b.status] = (statusCnt[b.status]||0) + 1; });
+  const COLORS = { pending_payment:'#d97706', pending_approval:'#2563eb', approved:'#10b981', cancelled:'#9ca3af', rejected:'#ef4444', returned:'#7c3aed' };
+  const total  = bookings.length || 1;
+  document.getElementById('statusBreakdown').innerHTML = Object.keys(statusCnt).length
+    ? `<div class="donut-wrap">
+        <div class="donut-legend">
+          ${Object.entries(statusCnt).map(([st,cnt]) => {
+            const s = STATUS_LABELS[st] || { lbl: st };
+            const pct = ((cnt/total)*100).toFixed(0);
+            return `<div class="legend-item"><span class="legend-dot" style="background:${COLORS[st]||'#999'}"></span><span>${s.lbl}</span><strong style="margin-left:auto;padding-left:10px">${cnt} (${pct}%)</strong></div>`;
+          }).join('')}
+        </div>
+      </div>`
+    : `<div class="empty-state"><p>ยังไม่มีข้อมูล</p></div>`;
+
+  // All bookings table
+  document.getElementById('allBookingsTable').innerHTML = bookings.length
+    ? [...bookings].reverse().map((b,i) => `<tr>
+        <td style="font-size:.75rem;color:var(--text-3)">${b.id||'—'}</td>
+        <td style="font-size:.82rem;font-weight:500;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${b.dressName||'—'}</td>
+        <td style="font-size:.82rem">${b.name||'—'}</td>
+        <td style="font-size:.78rem;color:var(--text-2)">${b.phone||'—'}</td>
+        <td style="font-size:.78rem">${b.pickup||'—'}</td>
+        <td style="font-size:.78rem">${b.ret||'—'}</td>
+        <td style="font-size:.78rem;text-align:center">${b.days||0}</td>
+        <td style="font-size:.82rem;font-weight:600">฿${Number(b.rent||0).toLocaleString()}</td>
+        <td style="font-size:.82rem">฿${Number(b.deposit||0).toLocaleString()}</td>
+        <td style="font-size:.82rem;font-weight:700;color:var(--brand)">฿${Number(b.total||0).toLocaleString()}</td>
+        <td>${BookingBadge(b.status)}</td>
+      </tr>`).join('')
+    : `<tr><td colspan="11" style="text-align:center;padding:28px;color:var(--text-3)">ยังไม่มีข้อมูลการจอง</td></tr>`;
+}
+
+// ── Export CSV ────────────────────────────────────────────────────────────────
+function exportCSV() {
+  const bookings = ls.get('dr_bookings', []);
+  if (!bookings.length) { toast('ไม่มีข้อมูลให้ export', 'err'); return; }
+
+  const headers = ['ID','ชุด','ลูกค้า','เบอร์','วันรับ','วันคืน','วัน','ค่าเช่า','มัดจำ','รวม','สถานะ'];
+  const rows = bookings.map(b => [
+    b.id||'', b.dressName||'', b.name||'', b.phone||'',
+    b.pickup||'', b.ret||'', b.days||0,
+    b.rent||0, b.deposit||0, b.total||0,
+    (STATUS_LABELS[b.status]?.lbl || b.status || '')
+  ]);
+
+  const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['﻿'+csv], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url; a.download = `robe-bookings-${Date.now()}.csv`; a.click();
+  URL.revokeObjectURL(url);
+  toast('Export สำเร็จ', 'ok');
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+let _tt;
+function toast(msg, type='') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className   = 'toast on' + (type ? ' '+type : '');
+  clearTimeout(_tt);
+  _tt = setTimeout(() => el.className = 'toast', 2800);
+}
+
+// ── Image compression ─────────────────────────────────────────────────────────
+function isImageFile(file) {
+  if (!file) return false;
+  if (/^image\//i.test(file.type || '')) return true;
+  return /\.(jpe?g|png|webp|gif|jfif|bmp|heic|heif)$/i.test(file.name || '');
+}
+
+function isHeicFile(file) {
+  return /hei[cf]$/i.test(file?.name || '') || /^image\/hei[cf]$/i.test(file?.type || '');
+}
+
+function loadHeicConverter() {
+  if (window.heic2any) return Promise.resolve(window.heic2any);
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[data-heic2any]');
+    if (existing) {
+      existing.addEventListener('load', () => resolve(window.heic2any));
+      existing.addEventListener('error', reject);
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+    s.async = true;
+    s.dataset.heic2any = '1';
+    s.onload = () => resolve(window.heic2any);
+    s.onerror = () => reject(new Error('โหลดตัวแปลง HEIC ไม่สำเร็จ'));
+    document.head.appendChild(s);
+  });
+}
+
+function compressImg(file, cb) {
+  if (!isImageFile(file)) {
+    toast('กรุณาเลือกไฟล์รูปภาพ', 'err');
+    return;
+  }
+  if (isHeicFile(file)) {
+    toast('กำลังแปลง HEIC เป็น JPG…');
+    loadHeicConverter()
+      .then(heic2any => heic2any({ blob: file, toType: 'image/jpeg', quality: 0.82 }))
+      .then(blob => {
+        const converted = Array.isArray(blob) ? blob[0] : blob;
+        const r = new FileReader();
+        r.onload = ev => cb(ev.target.result);
+        r.onerror = () => toast('อ่านไฟล์ HEIC ที่แปลงแล้วไม่สำเร็จ', 'err');
+        r.readAsDataURL(converted);
+      })
+      .catch(() => toast('แปลง HEIC ไม่สำเร็จ กรุณาลองไฟล์ JPG/PNG หรือเชื่อมต่ออินเทอร์เน็ต', 'err'));
+    return;
+  }
+  const r = new FileReader(); r.onload = ev => {
+    const img = new Image(); img.onload = () => {
+      const s = Math.min(1, 1280/img.width), w = Math.round(img.width*s), h = Math.round(img.height*s);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img,0,0,w,h); cb(c.toDataURL('image/jpeg',.82));
+    };
+    img.onerror = () => toast('อ่านรูปไม่ได้ กรุณาใช้ไฟล์ JPG, PNG, WebP, GIF, JFIF หรือ HEIC', 'err');
+    img.src = ev.target.result;
+  };
+  r.onerror = () => toast('อ่านไฟล์รูปไม่สำเร็จ', 'err');
+  r.readAsDataURL(file);
+}
+
+function isPngFile(file) {
+  return /^image\/png$/i.test(file?.type || '') || /\.png$/i.test(file?.name || '');
+}
+
+function compressLogoImg(file, cb) {
+  if (!isImageFile(file)) {
+    toast('กรุณาเลือกไฟล์รูปภาพ', 'err');
+    return;
+  }
+  if (isHeicFile(file)) {
+    compressImg(file, cb);
+    return;
+  }
+  const r = new FileReader();
+  r.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 800;
+      const maxH = 320;
+      const scale = Math.min(1, maxW / img.width, maxH / img.height);
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      cb(c.toDataURL(isPngFile(file) ? 'image/png' : 'image/webp', isPngFile(file) ? undefined : 0.9));
+    };
+    img.onerror = () => toast('อ่านโลโก้ไม่ได้ กรุณาใช้ไฟล์ PNG, JPG หรือ WebP', 'err');
+    img.src = ev.target.result;
+  };
+  r.onerror = () => toast('อ่านไฟล์โลโก้ไม่สำเร็จ', 'err');
+  r.readAsDataURL(file);
+}
+
+function imageSrc(img) {
+  if (!img) return null;
+  if (typeof img === 'string') return img;
+  return img.src || img.imageUrl || img.url || img.dataUrl || null;
+}
+
+function imageObj(img, fallbackName = 'image') {
+  if (!img) return null;
+  if (typeof img === 'string') return { src: img, name: fallbackName };
+  const src = imageSrc(img);
+  return src ? { src, name: img.name || fallbackName } : null;
+}
+
+// ─────────────────────────── DRESSES ─────────────────────────────────────────
+const DEFAULT_CATS = [{id:'cat_1',label:'ชุดราตรี'},{id:'cat_2',label:'ชุดไทย'},{id:'cat_3',label:'ชุดค็อกเทล'},{id:'cat_4',label:'ชุดรับปริญญา'}];
+const DEFAULT_SIZES = ['XS','S','M','L','XL','XXL','2XL','Free Size'];
+function getCats() { const c=ls.get('robe_categories',null); return Array.isArray(c)&&c.length?c:DEFAULT_CATS; }
+function buildCatSelect() {
+  const cats=getCats(); const sel=document.getElementById('dCat');
+  sel.innerHTML='<option value="">-- เลือกหมวด --</option>'+cats.map(c=>`<option value="${c.id}">${c.label}</option>`).join('');
+}
+function toggleNewCat() { const el=document.getElementById('dNewCat'); el.style.display=el.style.display==='none'?'':'none'; if(el.style.display!=='none')el.focus(); }
+function addNewCat() {
+  const v=document.getElementById('dNewCat').value.trim(); if(!v)return;
+  const cats=getCats(); if(cats.find(c=>c.label===v)){toast('มีหมวดนี้แล้ว','err');return;}
+  const id='cat_'+Date.now(); cats.push({id,label:v}); ls.set('robe_categories',cats);
+  buildCatSelect(); document.getElementById('dCat').value=id; document.getElementById('dNewCat').value=''; document.getElementById('dNewCat').style.display='none'; toast('เพิ่มหมวดแล้ว','ok');
+}
+
+let dEditId=null, dDiscType='fixed', dPendImgs=[], dMainIdx=0, dSelSizes=[], dSelColors=[];
+
+const PRESET_COLORS = [
+  {hex:'#000000',name:'ดำ'},{hex:'#ffffff',name:'ขาว'},{hex:'#6b7280',name:'เทา'},
+  {hex:'#ef4444',name:'แดง'},{hex:'#f97316',name:'ส้ม'},{hex:'#eab308',name:'เหลือง'},
+  {hex:'#22c55e',name:'เขียว'},{hex:'#3b82f6',name:'ฟ้า'},{hex:'#8b5cf6',name:'ม่วง'},
+  {hex:'#ec4899',name:'ชมพู'},{hex:'#e69f9f',name:'กุหลาบ'},{hex:'#d97706',name:'ทอง'},
+  {hex:'#a16207',name:'น้ำตาล'},{hex:'#1e3a8a',name:'กรม'},{hex:'#fef9c3',name:'ครีม'},
+  {hex:'#fce7f3',name:'ชมพูอ่อน'}
+];
+
+function renderColorPicker() {
+  const presets = document.getElementById('dColorPresets');
+  if (!presets) return;
+  presets.innerHTML = PRESET_COLORS.map(c => {
+    const on = dSelColors.includes(c.hex);
+    return `<span title="${c.name}" onclick="dToggleColor('${c.hex}')" style="width:28px;height:28px;border-radius:50%;cursor:pointer;display:inline-block;flex-shrink:0;background:${c.hex};border:${on?'3px solid var(--brand)':c.hex==='#ffffff'?'2px solid #ccc':'2px solid rgba(0,0,0,0.1)'};outline:${on?'2px solid var(--brand)':'none'};outline-offset:2px;transform:${on?'scale(1.18)':'scale(1)'};transition:transform .15s,outline .15s;box-shadow:0 1px 3px rgba(0,0,0,.12)"></span>`;
+  }).join('');
+
+  const sel = document.getElementById('dColorSelected');
+  if (!sel) return;
+  if (dSelColors.length === 0) {
+    sel.innerHTML = '<span style="font-size:.76rem;color:var(--text-3)">ยังไม่ได้เลือกสี</span>';
+  } else {
+    sel.innerHTML = dSelColors.map(hex =>
+      `<span style="display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:980px;padding:3px 8px 3px 5px;font-size:.74rem">
+        <span style="width:13px;height:13px;border-radius:50%;background:${hex};border:1px solid rgba(0,0,0,.12);flex-shrink:0"></span>
+        <span>${PRESET_COLORS.find(p=>p.hex===hex)?.name||hex}</span>
+        <button type="button" onclick="dSelColors.splice(dSelColors.indexOf('${hex}'),1);renderColorPicker()" style="background:none;border:none;cursor:pointer;color:var(--text-3);font-size:.75rem;padding:0 0 0 2px;line-height:1">✕</button>
+      </span>`
+    ).join('');
+  }
+}
+
+function dToggleColor(hex) {
+  const i = dSelColors.indexOf(hex);
+  if (i >= 0) dSelColors.splice(i, 1); else dSelColors.push(hex);
+  renderColorPicker();
+}
+
+function dAddCustomColor() {
+  const hex = document.getElementById('dColorCustom').value;
+  if (hex && !dSelColors.includes(hex)) dSelColors.push(hex);
+  renderColorPicker();
+}
+function setDiscType(t){
+  dDiscType=t;
+  document.getElementById('dDiscFixed').style.cssText='font-family:var(--font);font-size:.75rem;font-weight:600;padding:7px 10px;border:none;cursor:pointer;background:'+(t==='fixed'?'var(--brand);color:#fff':'none;color:var(--text-2)');
+  document.getElementById('dDiscPct').style.cssText='font-family:var(--font);font-size:.75rem;font-weight:600;padding:7px 10px;border:none;cursor:pointer;background:'+(t==='percent'?'var(--brand);color:#fff':'none;color:var(--text-2)');
+  previewDiscount();
+}
+function previewDiscount() {
+  const p=+document.getElementById('dPrice').value||0,v=+document.getElementById('dDiscount').value||0,el=document.getElementById('dDiscPreview');
+  if(!p||!v){el.style.display='none';return;}
+  const eff=dDiscType==='percent'?Math.round(p*(1-v/100)):p-v;
+  if(eff>=0&&eff<p){el.style.display='';el.textContent=`ราคาจริง ฿${eff.toLocaleString()} (${dDiscType==='percent'?`ลด ${v}%`:`ลด ฿${v.toLocaleString()}`})`;} else el.style.display='none';
+}
+
+function buildSizeGrid() {
+  const sizes=[...DEFAULT_SIZES,...ls.get('robe_custom_sizes',[])];
+  document.getElementById('dSizeGrid').innerHTML=sizes.map(s=>`
+    <button type="button" class="sz-pill ${dSelSizes.includes(s)?'on':''}" onclick="toggleSize('${s}')" style="font-family:var(--font);font-size:.78rem;font-weight:600;padding:6px 13px;border-radius:980px;border:1.5px solid ${dSelSizes.includes(s)?'var(--text-1)':'var(--border)'};background:${dSelSizes.includes(s)?'var(--text-1)':'var(--bg)'};color:${dSelSizes.includes(s)?'#fff':'var(--text-2)'};cursor:pointer;transition:all .15s">${s}</button>`).join('');
+}
+function toggleSize(s) { dSelSizes.includes(s)?dSelSizes.splice(dSelSizes.indexOf(s),1):dSelSizes.push(s); buildSizeGrid(); }
+function addCustomSize() {
+  const v=document.getElementById('dNewSize').value.trim(); if(!v)return;
+  const custom=ls.get('robe_custom_sizes',[]); if(!custom.includes(v))custom.push(v); ls.set('robe_custom_sizes',custom);
+  if(!dSelSizes.includes(v))dSelSizes.push(v);
+  document.getElementById('dNewSize').value=''; buildSizeGrid();
+}
+
+function dDropImages(e){e.preventDefault();e.currentTarget.style.borderColor='';dAddImages(e.dataTransfer.files);}
+function dAddImages(files) {
+  const selected = [...files].filter(isImageFile);
+  if (!selected.length) { toast('กรุณาเลือกไฟล์รูปภาพ', 'err'); return; }
+  selected.forEach(f => {
+    compressImg(f, src => { dPendImgs.push({ src, name: f.name.replace(/\.hei[cf]$/i, '.jpg') }); renderDressImgGrid(); });
+  });
+  document.getElementById('dImgIn').value = '';
+}
+function renderDressImgGrid() {
+  const grid = document.getElementById('dImgGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  dPendImgs.forEach((item, i) => {
+    const src = imageSrc(item);
+    if (!src) return;
+    const wrap = document.createElement('div');
+    wrap.style.cssText = `position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;border:2.5px solid ${i===dMainIdx?'var(--brand)':'var(--border)'};cursor:pointer;flex-shrink:0;transition:border-color .15s`;
+    wrap.title = 'คลิกเพื่อตั้งเป็นรูปปก';
+    wrap.onclick = () => { dMainIdx = i; renderDressImgGrid(); };
+
+    const img = document.createElement('img');
+    img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
+    img.src = src;
+    wrap.appendChild(img);
+
+    if (i === dMainIdx) {
+      const lbl = document.createElement('div');
+      lbl.style.cssText = 'position:absolute;bottom:0;left:0;right:0;background:rgba(230,159,159,.88);color:#fff;font-size:.58rem;font-weight:700;text-align:center;padding:3px;letter-spacing:.02em';
+      lbl.textContent = '★ รูปปก';
+      wrap.appendChild(lbl);
+    } else {
+      const hint = document.createElement('div');
+      hint.style.cssText = 'position:absolute;inset:0;background:rgba(0,0,0,0);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;font-size:.6rem;color:#fff;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.5)';
+      hint.textContent = 'ตั้งเป็นปก';
+      wrap.onmouseenter = () => { hint.style.background='rgba(0,0,0,.3)'; hint.style.opacity='1'; };
+      wrap.onmouseleave = () => { hint.style.background='rgba(0,0,0,0)'; hint.style.opacity='0'; };
+      wrap.appendChild(hint);
+    }
+
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.style.cssText = 'position:absolute;top:3px;right:3px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.62rem;line-height:1';
+    del.textContent = '✕';
+    del.onclick = e => { e.stopPropagation(); dPendImgs.splice(i,1); if(dMainIdx>=dPendImgs.length) dMainIdx=0; renderDressImgGrid(); };
+    wrap.appendChild(del);
+
+    grid.appendChild(wrap);
+  });
+
+  const hint = document.getElementById('dImgHint');
+  if (hint) hint.style.display = dPendImgs.length ? '' : 'none';
+}
+
+function renderDresses() {
+  const list=ls.get('robe_dresses',[]); const q=document.getElementById('dressQ').value.toLowerCase();
+  const filtered=list.filter(d=>!q||d.name?.toLowerCase().includes(q));
+  document.getElementById('dressCnt').textContent=filtered.length;
+  document.getElementById('dressTbl').innerHTML=filtered.length?filtered.map(d=>{
+    const cover = imageSrc(d.images?.[d.mainIdx ?? d.mainImageIdx ?? 0]) || imageSrc(d.images?.[0]);
+    const imgEl=cover?`<img data-dt="${d.id}" style="width:42px;height:42px;object-fit:cover;border-radius:8px;border:1px solid var(--border)">`:`<span style="font-size:1.2rem">👗</span>`;
+    const catKey = d.category || d.cat;
+    const catLabel=getCats().find(c=>c.id===catKey)?.label||catKey||'—';
+    const effPrice=d.discountType==='percent'?Math.round((d.price||0)*(1-(d.discount||0)/100)):(d.price||0)-(d.discount||0);
+    const priceStr=d.discount>0?`<s style="font-size:.72rem;color:var(--text-3)">฿${Number(d.price).toLocaleString()}</s> <strong style="color:var(--brand)">฿${Number(effPrice).toLocaleString()}</strong>`:`<strong>฿${Number(d.price||0).toLocaleString()}</strong>`;
+    return `<tr>
+      <td>${imgEl}</td>
+      <td><div style="font-weight:500">${d.name||'—'}</div><div style="font-size:.72rem;color:var(--text-3)">${(d.sizes||[]).join(' · ')||''}</div></td>
+      <td style="font-size:.78rem;color:var(--text-2)">${catLabel}</td>
+      <td>${priceStr}</td>
+      <td style="font-size:.78rem">฿${Number(d.deposit||0).toLocaleString()}</td>
+      <td>${BookingBadge(d.status)}</td>
+      <td><div style="display:flex;gap:5px"><button class="btn btn-secondary btn-xs" onclick="openDressModal('${d.id}')">แก้ไข</button><button class="btn btn-danger btn-xs" onclick="deleteDress('${d.id}')">ลบ</button></div></td>
+    </tr>`;
+  }).join(''):`<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--text-3)">ยังไม่มีชุด</td></tr>`;
+  document.querySelectorAll('[data-dt]').forEach(img=>{
+    const d=ls.get('robe_dresses',[]).find(x=>x.id===img.dataset.dt);
+    const src = imageSrc(d?.images?.[d?.mainIdx ?? d?.mainImageIdx ?? 0]) || imageSrc(d?.images?.[0]);
+    if(src) img.src=src;
+  });
+}
+
+function openDressModal(id) {
+  dEditId=id||null; dDiscType='fixed'; dPendImgs=[]; dMainIdx=0; dSelSizes=[]; dSelColors=[];
+  document.getElementById('dressModalTitle').textContent=id?'แก้ไขชุด':'เพิ่มชุด';
+  ['dName','dPrice','dDeposit','dDiscount','dDesc','dNewSize','dNewCat'].forEach(x=>{ const el=document.getElementById(x); if(el)el.value=''; });
+  document.getElementById('dNewCat').style.display='none';
+  document.getElementById('dStatus').value='available'; document.getElementById('dGender').value='female';
+  setDiscType('fixed'); buildCatSelect();
+  if (id) {
+    const d=ls.get('robe_dresses',[]).find(x=>x.id===id);
+    if(d){
+      document.getElementById('dName').value=d.name||'';
+      document.getElementById('dPrice').value=d.price||0;
+      document.getElementById('dDeposit').value=d.deposit||0;
+      document.getElementById('dDiscount').value=d.discount||0;
+      document.getElementById('dDesc').value=d.description||d.desc||'';
+      dSelColors=[...(d.colors||[])];
+      document.getElementById('dStatus').value=d.status||'available';
+      document.getElementById('dGender').value=d.gender||'female';
+      document.getElementById('dCat').value=d.category||d.cat||'';
+      dSelSizes=Array.isArray(d.sizes) ? [...d.sizes] : (d.sizes||'').split(',').map(s=>s.trim()).filter(Boolean);
+      dDiscType=d.discountType||'fixed';
+      dPendImgs=(d.images||[]).map((img,i)=>imageObj(img,`image-${i+1}`)).filter(Boolean);
+      dMainIdx=d.mainIdx ?? d.mainImageIdx ?? 0;
+      setDiscType(dDiscType); previewDiscount();
+    }
+  }
+  buildSizeGrid(); renderDressImgGrid(); renderColorPicker();
+  document.getElementById('dressModal').classList.add('open');
+}
+function closeDressModal() { document.getElementById('dressModal').classList.remove('open'); }
+
+function saveDress() {
+  const name=document.getElementById('dName').value.trim();
+  if(!name){toast('กรุณากรอกชื่อชุด','err');return;}
+  const price=+document.getElementById('dPrice').value||0;
+  if(!price){toast('กรุณากรอกราคาเช่า','err');return;}
+  const colors=dSelColors.slice();
+  const d={
+    id:dEditId||'DR-'+Date.now(), name,
+    category:document.getElementById('dCat').value,
+    cat:document.getElementById('dCat').value,
+    price, deposit:+document.getElementById('dDeposit').value||0,
+    discount:+document.getElementById('dDiscount').value||0,
+    discountType:dDiscType,
+    status:document.getElementById('dStatus').value,
+    gender:document.getElementById('dGender').value,
+    description:document.getElementById('dDesc').value.trim(),
+    desc:document.getElementById('dDesc').value.trim(),
+    sizes:dSelSizes, colors, images:dPendImgs, mainImageIdx:dMainIdx, mainIdx:dMainIdx,
+    updatedAt:new Date().toISOString()
+  };
+  if(!dEditId)d.createdAt=new Date().toISOString();
+  const list=ls.get('robe_dresses',[]);
+  if(dEditId){const i=list.findIndex(x=>x.id===dEditId);if(i!==-1)list[i]=d;}else list.push(d);
+  ls.set('robe_dresses',list); closeDressModal(); renderDresses(); toast(dEditId?'อัปเดตชุดแล้ว':'เพิ่มชุดแล้ว','ok');
+}
+function deleteDress(id){if(!confirm('ลบชุดนี้?'))return;ls.set('robe_dresses',ls.get('robe_dresses',[]).filter(d=>d.id!==id));renderDresses();toast('ลบชุดแล้ว');}
+
+// ─────────────────────────── ORDERS ──────────────────────────────────────────
+let orderFilter = 'all';
+function setOrderTab(el, f) { document.querySelectorAll('.order-tab').forEach(t=>t.classList.remove('on')); el.classList.add('on'); orderFilter=f; renderOrders(); }
+function renderOrders() {
+  const list = ls.get('dr_bookings',[]);
+  const q = (document.getElementById('orderQ')?.value||'').toLowerCase();
+  const filtered = list.filter(b => (orderFilter==='all'||b.status===orderFilter) && (!q||(b.id||'').toLowerCase().includes(q)||(b.name||'').toLowerCase().includes(q)||(b.dressName||'').toLowerCase().includes(q)));
+  document.getElementById('orderTbl').innerHTML = filtered.length ? [...filtered].reverse().map(b => {
+    let actions = `<button class="btn btn-secondary btn-xs" onclick="viewOrder('${b.id}')">ดู</button>`;
+    if (b.status==='pending_approval') actions += ` <button class="btn btn-primary btn-xs" onclick="approveOrder('${b.id}')">อนุมัติ</button><button class="btn btn-danger btn-xs" onclick="rejectOrder('${b.id}')">ปฏิเสธ</button>`;
+    if (b.status==='approved') actions += ` <button class="btn btn-secondary btn-xs" onclick="returnOrder('${b.id}')">คืนชุด</button>`;
+    return `<tr>
+      <td style="font-size:.72rem;color:var(--text-3)">${b.id||'—'}</td>
+      <td>${b.name||'—'}</td>
+      <td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${b.dressName||'—'}</td>
+      <td style="font-size:.78rem">${b.pickup||'—'}</td>
+      <td style="font-size:.78rem">${b.ret||'—'}</td>
+      <td style="font-weight:600;color:var(--brand)">฿${Number(b.total||0).toLocaleString()}</td>
+      <td>${BookingBadge(b.status)}</td>
+      <td><div style="display:flex;gap:4px;flex-wrap:wrap">${actions}</div></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--text-3)">ไม่มีการจอง</td></tr>`;
+}
+function viewOrder(id) {
+  const b = ls.get('dr_bookings',[]).find(x=>x.id===id); if(!b)return;
+  document.getElementById('orderModalTitle').textContent = 'การจอง: '+b.id;
+  document.getElementById('orderModalBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.84rem">
+      <div><strong>ลูกค้า:</strong> ${b.name||'—'}</div><div><strong>เบอร์:</strong> ${b.phone||'—'}</div>
+      <div><strong>ชุด:</strong> ${b.dressName||'—'}</div><div><strong>วัน:</strong> ${b.days||0} วัน</div>
+      <div><strong>วันรับ:</strong> ${b.pickup||'—'}</div><div><strong>วันคืน:</strong> ${b.ret||'—'}</div>
+      <div><strong>ค่าเช่า:</strong> ฿${Number(b.rent||0).toLocaleString()}</div><div><strong>มัดจำ:</strong> ฿${Number(b.deposit||0).toLocaleString()}</div>
+      <div style="grid-column:1/-1"><strong>ยอดรวม:</strong> <span style="font-weight:700;color:var(--brand);font-size:1rem">฿${Number(b.total||0).toLocaleString()}</span></div>
+      <div style="grid-column:1/-1"><strong>สถานะ:</strong> ${BookingBadge(b.status)}</div>
+      ${(b.slipUrl||b.slipBase64)?`<div style="grid-column:1/-1"><strong>สลิป:</strong><br><img data-slip-id="${b.id}" style="max-width:100%;border-radius:8px;margin-top:6px"></div>`:''}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+      ${b.status==='pending_approval'?`<button class="btn btn-primary btn-sm" onclick="approveOrder('${b.id}');closeOrderModal()">อนุมัติสลิป</button><button class="btn btn-danger btn-sm" onclick="rejectOrder('${b.id}');closeOrderModal()">ปฏิเสธ</button>`:''}
+      ${b.status==='approved'?`<button class="btn btn-secondary btn-sm" onclick="returnOrder('${b.id}');closeOrderModal()">บันทึกการคืนชุด</button>`:''}
+      ${b.status!=='cancelled'&&b.status!=='rejected'&&b.status!=='returned'?`<button class="btn btn-danger btn-sm" onclick="cancelOrder('${b.id}');closeOrderModal()">ยกเลิก</button>`:''}
+    </div>`;
+  document.getElementById('orderModal').classList.add('open');
+  // Set slip image via DOM
+  document.querySelectorAll('[data-slip-id]').forEach(img => {
+    const bk = ls.get('dr_bookings',[]).find(x=>x.id===img.dataset.slipId);
+    if (bk?.slipUrl || bk?.slipBase64) img.src = bk.slipUrl || bk.slipBase64;
+  });
+}
+function closeOrderModal() { document.getElementById('orderModal').classList.remove('open'); }
+function updateDressStatusFromOrder(booking, orderStatus) {
+  const dresses=ls.get('robe_dresses',[]);
+  const idx=dresses.findIndex(d=>d.id===booking.dressId||d.name===booking.dressName);
+  if(idx===-1)return;
+  if(orderStatus==='approved')dresses[idx].status='booked';
+  else if(orderStatus==='returned'||orderStatus==='cancelled'||orderStatus==='rejected')dresses[idx].status='available';
+  ls.set('robe_dresses',dresses);
+}
+function updateOrderStatus(id, status, successMsg) {
+  const list=ls.get('dr_bookings',[]); const i=list.findIndex(b=>b.id===id); if(i===-1)return;
+  updateDressStatusFromOrder(list[i],status);
+  list[i].status=status; ls.set('dr_bookings',list);
+  renderOrders(); buildDashboard(); if(qView==='cal')buildQueueGantt(); else renderQueueTable();
+  toast(successMsg,'ok');
+}
+function approveOrder(id) { updateOrderStatus(id,'approved','อนุมัติการจองแล้ว'); }
+function rejectOrder(id) { updateOrderStatus(id,'rejected','ปฏิเสธการจองแล้ว'); }
+function returnOrder(id) { updateOrderStatus(id,'returned','บันทึกการคืนชุดแล้ว'); }
+function cancelOrder(id) { if(!confirm('ยกเลิกการจองนี้?'))return; updateOrderStatus(id,'cancelled','ยกเลิกการจองแล้ว'); }
+
+// ─────────────────────────── QUEUE ───────────────────────────────────────────
+let qStartDate = new Date(), qView = 'cal';
+const DAYS_SHOWN = 21;
+const BK_COLORS = { pending_payment:'#d97706', pending_approval:'#2563eb', approved:'#10b981', returned:'#7c3aed', cancelled:'#9ca3af', rejected:'#ef4444' };
+
+function setQueueView(v) {
+  qView = v;
+  document.getElementById('queueCalView').style.display = v==='cal'?'':'none';
+  document.getElementById('queueTblView').style.display = v==='tbl'?'':'none';
+  document.getElementById('qvCalBtn').className='btn btn-'+(v==='cal'?'primary':'secondary')+' btn-sm'; document.getElementById('qvCalBtn').style.borderRadius='0';
+  document.getElementById('qvTblBtn').className='btn btn-'+(v==='tbl'?'primary':'secondary')+' btn-sm'; document.getElementById('qvTblBtn').style.borderRadius='0';
+  if(v==='cal') buildQueueGantt(); else renderQueueTable();
+}
+function qShift(days) { if(days===0){qStartDate=new Date();}else{qStartDate=new Date(qStartDate.getTime()+days*86400000);} buildQueueGantt(); }
+
+function parseDate(str) {
+  // Supports ISO (2025-06-01) and Thai short (1/6/68)
+  if(!str)return null;
+  if(str.includes('-'))return new Date(str);
+  const p=str.split('/');
+  if(p.length===3){const y=parseInt(p[2])+(parseInt(p[2])<100?2500:0)-543;return new Date(y,parseInt(p[1])-1,parseInt(p[0]));}
+  return null;
+}
+
+function buildQueueGantt() {
+  const dresses=ls.get('robe_dresses',[]);
+  const bookings=ls.get('dr_bookings',[]).filter(b=>b.status!=='cancelled'&&b.status!=='rejected');
+  const today=new Date(); today.setHours(0,0,0,0);
+  const start=new Date(qStartDate); start.setHours(0,0,0,0);
+
+  // Header dates
+  const dates=[]; for(let i=0;i<DAYS_SHOWN;i++){const d=new Date(start.getTime()+i*86400000);dates.push(d);}
+  const thW=38, labelW=140;
+
+  let html=`<table style="border-collapse:collapse;width:100%;font-size:.76rem">
+    <thead><tr>
+      <th style="width:${labelW}px;min-width:${labelW}px;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);border-right:1px solid var(--border);background:var(--surface);position:sticky;left:0;z-index:2">ชุด</th>
+      ${dates.map(d=>{const isToday=d.toDateString()===today.toDateString();const dow=['อา','จ','อ','พ','พฤ','ศ','ส'][d.getDay()];return`<th style="width:${thW}px;min-width:${thW}px;padding:4px 2px;text-align:center;border-bottom:1px solid var(--border);background:${isToday?'var(--brand-light)':'var(--surface)'};color:${isToday?'var(--brand)':'var(--text-2)'};font-weight:${isToday?700:500}"><div>${dow}</div><div style="font-size:.7rem">${d.getDate()}</div></th>`}).join('')}
+    </tr></thead><tbody>`;
+
+  if(!dresses.length){html+=`<tr><td colspan="${DAYS_SHOWN+1}" style="text-align:center;padding:32px;color:var(--text-3)">ยังไม่มีชุดในระบบ</td></tr>`;}
+  else dresses.forEach(dress=>{
+    const dBk=bookings.filter(b=>b.dressId===dress.id||b.dressName===dress.name);
+    html+=`<tr><td style="padding:6px 12px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);font-weight:500;background:#fff;position:sticky;left:0;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:${labelW}px">${dress.name||'—'}</td>`;
+    dates.forEach(d=>{
+      const dayStr=d.toISOString().split('T')[0];
+      const hit=dBk.find(b=>{const s=parseDate(b.pickup||b.rentDate);const e=parseDate(b.ret||b.returnDate);return s&&e&&d>=s&&d<=e;});
+      const isToday=d.toDateString()===today.toDateString();
+      const bg=hit?BK_COLORS[hit.status]||'#6366f1':'transparent';
+      const cell=hit?`<div title="${hit.name||''} — ${STATUS_LABELS[hit.status]?.lbl||hit.status}" style="width:100%;height:22px;background:${bg};border-radius:3px;opacity:.85;cursor:pointer" onclick="viewOrder('${hit.id}')"></div>`:isToday?`<div style="width:100%;height:22px;background:rgba(230,159,159,.1);border-radius:3px"></div>`:'';
+      html+=`<td style="padding:2px 1px;border-bottom:1px solid var(--border);border-left:${isToday?'1px solid var(--brand)':'1px solid var(--border)'};">${cell}</td>`;
+    });
+    html+=`</tr>`;
+  });
+  html+=`</tbody></table>`;
+
+  // Legend
+  html+=`<div style="display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px;border-top:1px solid var(--border)">`;
+  Object.entries(STATUS_LABELS).forEach(([k,v])=>{html+=`<div style="display:flex;align-items:center;gap:5px;font-size:.73rem"><span style="width:12px;height:12px;border-radius:3px;background:${BK_COLORS[k]||'#6366f1'};flex-shrink:0"></span>${v.lbl}</div>`;});
+  html+=`</div>`;
+
+  document.getElementById('qGantt').innerHTML=html;
+}
+
+function renderQueueTable() {
+  const bookings=ls.get('dr_bookings',[]);
+  const q=(document.getElementById('qTblQ')?.value||'').toLowerCase();
+  const filtered=bookings.filter(b=>!q||(b.dressName||'').toLowerCase().includes(q)||(b.name||'').toLowerCase().includes(q));
+  // Group by dress
+  const groups={};
+  filtered.forEach(b=>{const k=b.dressName||b.dressId||'—';if(!groups[k])groups[k]=[];groups[k].push(b);});
+  let html='';
+  Object.entries(groups).sort(([a],[b])=>a.localeCompare(b,'th')).forEach(([dress,bks])=>{
+    html+=`<tr style="background:var(--surface)"><td colspan="8" style="padding:8px 14px;font-weight:700;font-size:.82rem;border-bottom:1px solid var(--border)">👗 ${dress} <span style="font-weight:400;color:var(--text-3)">(${bks.length} การจอง)</span></td></tr>`;
+    [...bks].sort((a,b)=>(a.pickup||'').localeCompare(b.pickup||'')).forEach(b=>{
+      html+=`<tr>
+        <td style="font-size:.76rem;padding-left:24px">${b.dressName||'—'}</td>
+        <td>${b.name||'—'}</td>
+        <td style="font-size:.78rem">${b.pickup||'—'}</td>
+        <td style="font-size:.78rem">${b.ret||'—'}</td>
+        <td style="text-align:center">${b.days||'—'}</td>
+        <td style="font-weight:600;color:var(--brand)">฿${Number(b.total||0).toLocaleString()}</td>
+        <td>${BookingBadge(b.status)}</td>
+        <td><div style="display:flex;gap:4px">
+          <button class="btn btn-secondary btn-xs" onclick="viewOrder('${b.id}')">ดู</button>
+          ${b.status==='pending_approval'?`<button class="btn btn-primary btn-xs" onclick="approveOrder('${b.id}')">อนุมัติ</button>`:''}
+        </div></td>
+      </tr>`;
+    });
+  });
+  document.getElementById('qTblBody').innerHTML=html||`<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--text-3)">ยังไม่มีข้อมูล</td></tr>`;
+}
+
+function exportQueueCSV() {
+  const bk=ls.get('dr_bookings',[]); if(!bk.length){toast('ไม่มีข้อมูล','err');return;}
+  const hd=['ชุด','ลูกค้า','เบอร์','วันรับ','วันคืน','วัน','ยอด','สถานะ'];
+  const rows=bk.map(b=>[b.dressName||'',b.name||'',b.phone||'',b.pickup||'',b.ret||'',b.days||0,b.total||0,STATUS_LABELS[b.status]?.lbl||b.status||'']);
+  const csv=[hd,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8;'}));a.download=`queue-${Date.now()}.csv`;a.click();toast('Export สำเร็จ','ok');
+}
+
+// ─────────────────────────── BANNERS ─────────────────────────────────────────
+let bnImgPending = null;
+function bnDrop(e) { e.preventDefault(); e.currentTarget.style.borderColor=''; bnPreview(e.dataTransfer.files[0]); }
+function bnPreview(file) { if(!file)return; compressImg(file,src=>{ bnImgPending=src; const pi=document.getElementById('bnPrevImg'); pi.src=src; document.getElementById('bnPrevWrap').style.display=''; }); }
+function bnClear() { bnImgPending=null; document.getElementById('bnPrevWrap').style.display='none'; document.getElementById('bnFileIn').value=''; }
+function saveBanner() {
+  if(!bnImgPending){toast('กรุณาเลือกรูป','err');return;}
+  const b = {id:'BN-'+Date.now(),imageUrl:bnImgPending,title:document.getElementById('bnTitle').value.trim(),link:document.getElementById('bnLink').value.trim(),active:true,order:Date.now(),createdAt:new Date().toISOString()};
+  const list = ls.get('robe_banners',[]); list.push(b); ls.set('robe_banners',list);
+  bnClear(); document.getElementById('bnTitle').value=''; document.getElementById('bnLink').value='';
+  renderBanners(); toast('เพิ่ม Banner แล้ว','ok');
+}
+function renderBanners() {
+  const list = ls.get('robe_banners',[]);
+  document.getElementById('bnCnt').textContent = list.length;
+  document.getElementById('bnList').innerHTML = list.length ? list.map(b=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--border)">
+      <img data-bn-img="${b.id}" style="width:80px;height:36px;object-fit:cover;border-radius:6px;border:1px solid var(--border);flex-shrink:0">
+      <div style="flex:1;min-width:0"><div style="font-size:.83rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b.title||'ไม่มีชื่อ'}</div><div style="font-size:.72rem;color:var(--text-3)">${b.link||'ไม่มีลิงก์'}</div></div>
+      <span class="badge ${b.active?'b-ok':'b-na'}">${b.active?'แสดง':'ซ่อน'}</span>
+      <button class="btn btn-secondary btn-xs" onclick="toggleBanner('${b.id}')">${b.active?'ซ่อน':'แสดง'}</button>
+      <button class="btn btn-danger btn-xs" onclick="deleteBanner('${b.id}')">ลบ</button>
+    </div>`).join('') : `<div class="empty-state"><div class="ico">🖼️</div><p>ยังไม่มี Banner</p></div>`;
+  document.querySelectorAll('[data-bn-img]').forEach(img => {
+    const bk = ls.get('robe_banners',[]).find(x=>x.id===img.dataset.bnImg);
+    if (bk?.imageUrl) img.src = bk.imageUrl;
+  });
+}
+function toggleBanner(id) { const l=ls.get('robe_banners',[]); const i=l.findIndex(x=>String(x.id)===String(id)); if(i!==-1){l[i].active=!l[i].active;ls.set('robe_banners',l);} renderBanners(); toast('อัปเดตแล้ว','ok'); }
+function deleteBanner(id) { if(!confirm('ลบ Banner นี้?'))return; ls.set('robe_banners',ls.get('robe_banners',[]).filter(x=>String(x.id)!==String(id))); renderBanners(); toast('ลบ Banner แล้ว'); }
+
+// ─────────────────────────── COUPONS ─────────────────────────────────────────
+let cpEditId = null, cpType = 'fixed';
+function setCpType(t) {
+  cpType=t;
+  document.getElementById('cpTFixed').className='btn btn-'+(t==='fixed'?'primary':'secondary')+' btn-sm';
+  document.getElementById('cpTPct').className='btn btn-'+(t==='percent'?'primary':'secondary')+' btn-sm';
+  document.getElementById('cpTFixed').style.flex='1'; document.getElementById('cpTFixed').style.borderRadius='0';
+  document.getElementById('cpTPct').style.flex='1'; document.getElementById('cpTPct').style.borderRadius='0';
+}
+function openCouponModal(id) {
+  cpEditId=id||null; cpType='fixed';
+  document.getElementById('couponModalTitle').textContent = id?'แก้ไขโค้ด':'สร้างโค้ดส่วนลด';
+  ['cpCode','cpName','cpValue','cpMin','cpMax','cpExpiry'].forEach(x=>document.getElementById(x).value='');
+  document.getElementById('cpActive').checked=true; setCpType('fixed');
+  if (id) {
+    const c=ls.get('robe_coupons',[]).find(x=>x.id===id);
+    if(c){ document.getElementById('cpCode').value=c.code||''; document.getElementById('cpName').value=c.name||''; document.getElementById('cpValue').value=c.value||0; document.getElementById('cpMin').value=c.minPurchase||0; document.getElementById('cpMax').value=c.maxUses||0; document.getElementById('cpExpiry').value=c.expiresAt||''; document.getElementById('cpActive').checked=!!c.active; setCpType(c.type||'fixed'); }
+  }
+  document.getElementById('couponModal').classList.add('open');
+}
+function closeCouponModal() { document.getElementById('couponModal').classList.remove('open'); }
+function saveCoupon() {
+  const code=document.getElementById('cpCode').value.trim().toUpperCase();
+  if(!code){toast('กรุณากรอกโค้ด','err');return;}
+  const c={id:cpEditId||'CP-'+Date.now(),code,name:document.getElementById('cpName').value.trim(),type:cpType,value:+document.getElementById('cpValue').value||0,minPurchase:+document.getElementById('cpMin').value||0,maxUses:+document.getElementById('cpMax').value||0,usedCount:0,expiresAt:document.getElementById('cpExpiry').value||'',active:document.getElementById('cpActive').checked,createdAt:new Date().toISOString()};
+  const list=ls.get('robe_coupons',[]);
+  if(cpEditId){const i=list.findIndex(x=>x.id===cpEditId);if(i!==-1){c.usedCount=list[i].usedCount||0;list[i]=c;}}
+  else{if(list.find(x=>x.code===code)){toast('โค้ดนี้มีแล้ว','err');return;}list.push(c);}
+  ls.set('robe_coupons',list); closeCouponModal(); renderCoupons(); toast(cpEditId?'อัปเดตโค้ดแล้ว':'สร้างโค้ดแล้ว','ok');
+}
+function renderCoupons() {
+  const list=ls.get('robe_coupons',[]);
+  document.getElementById('couponTbl').innerHTML=list.length?[...list].reverse().map(c=>`<tr>
+    <td><code style="font-size:.8rem;font-weight:700;background:var(--surface);padding:3px 8px;border-radius:6px">${c.code}</code></td>
+    <td style="font-size:.82rem">${c.name||'—'}</td>
+    <td style="font-weight:600;color:var(--brand)">${c.type==='percent'?c.value+'%':'฿'+Number(c.value).toLocaleString()}</td>
+    <td style="font-size:.78rem">${c.minPurchase?'฿'+Number(c.minPurchase).toLocaleString():'—'}</td>
+    <td style="font-size:.78rem">${c.usedCount||0} / ${c.maxUses||'∞'}</td>
+    <td style="font-size:.78rem">${c.expiresAt||'ไม่หมดอายุ'}</td>
+    <td><span class="badge ${c.active?'b-ok':'b-na'}">${c.active?'เปิด':'ปิด'}</span></td>
+    <td><div style="display:flex;gap:5px"><button class="btn btn-secondary btn-xs" onclick="openCouponModal('${c.id}')">แก้ไข</button><button class="btn btn-danger btn-xs" onclick="deleteCoupon('${c.id}')">ลบ</button></div></td>
+  </tr>`).join(''):`<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--text-3)">ยังไม่มีโค้ด</td></tr>`;
+}
+function deleteCoupon(id) { if(!confirm('ลบโค้ดนี้?'))return; ls.set('robe_coupons',ls.get('robe_coupons',[]).filter(x=>x.id!==id)); renderCoupons(); toast('ลบโค้ดแล้ว'); }
+
+// ─────────────────────────── SETTINGS ────────────────────────────────────────
+let logoPending = null;
+function logoPreview(file) { if(!file)return; compressLogoImg(file,src=>{ logoPending=src; const img=document.getElementById('logoPreviewImg'); img.src=src; img.style.display='block'; document.getElementById('logoPreviewText').style.display='none'; }); }
+function saveLogo() {
+  if(!logoPending){toast('กรุณาเลือกรูป','err');return;}
+  ls.set('robe_logo',logoPending); loadLogoSidebar(); window.AdminAccess?.renderLogo?.(); toast('บันทึกโลโก้แล้ว','ok');
+}
+function resetLogo() {
+  ls.set('robe_logo',null);
+  logoPending=null;
+  document.querySelectorAll('img.sb-logo-img').forEach(img=>img.remove());
+  loadSettings();
+  toast('รีเซ็ตโลโก้แล้ว');
+}
+function loadLogoSidebar() {
+  const src=ls.get('robe_logo',null);
+  const sbLogo=document.querySelector('.sb-logo');
+  if(!src){ document.querySelectorAll('img.sb-logo-img').forEach(img=>img.remove()); return; }
+  if(src&&sbLogo){ const existing=sbLogo.querySelector('img.sb-logo-img'); if(existing){existing.src=src;}else{const img=document.createElement('img');img.className='sb-logo-img';img.alt='โลโก้ร้าน';img.src=src;img.style.cssText='max-height:36px;max-width:150px;object-fit:contain;display:block;margin-bottom:6px';sbLogo.prepend(img);} }
+}
+function loadSettings() {
+  const src=ls.get('robe_logo',null);
+  const img=document.getElementById('logoPreviewImg'); const txt=document.getElementById('logoPreviewText');
+  if(src){img.src=src;img.style.display='block';txt.style.display='none';}else{img.style.display='none';txt.style.display='';}
+  const info=ls.get('robe_shop_info',{});
+  if(info.name)document.getElementById('shopName').value=info.name;
+  if(info.phone)document.getElementById('shopPhone').value=info.phone;
+  if(info.line)document.getElementById('shopLine').value=info.line;
+  if(info.address)document.getElementById('shopAddr').value=info.address;
+}
+function saveShopInfo() {
+  const info={name:document.getElementById('shopName').value.trim(),phone:document.getElementById('shopPhone').value.trim(),line:document.getElementById('shopLine').value.trim(),address:document.getElementById('shopAddr').value.trim()};
+  ls.set('robe_shop_info',info); toast('บันทึกข้อมูลร้านแล้ว','ok');
+}
+function doChangePw() {
+  const o=document.getElementById('pwOld').value, n=document.getElementById('pwNew').value, n2=document.getElementById('pwNew2').value;
+  if(!o||!n){toast('กรุณากรอกรหัสผ่าน','err');return;}
+  if(n.length<8){toast('รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัว','err');return;}
+  if(n!==n2){toast('รหัสผ่านใหม่ไม่ตรงกัน','err');return;}
+  const u=ls.get('dr_user',null); if(!u){toast('ไม่พบข้อมูลผู้ใช้','err');return;}
+  const admins=ls.get('dr_admins',[]); const ai=admins.findIndex(a=>a.id===u.id||a.email===u.email);
+  if(ai!==-1){admins[ai].password=n;ls.set('dr_admins',admins);}
+  ['pwOld','pwNew','pwNew2'].forEach(x=>document.getElementById(x).value='');
+  toast('เปลี่ยนรหัสผ่านสำเร็จ','ok');
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+const initialSection = (location.hash || '').replace('#', '') || firstAllowedSection() || 'dashboard';
+showSection(initialSection);
+loadLogoSidebar();
+
+// ─────────────────────────── INVOICE / RECEIPT ───────────────────────────────
+let invItems = [{name:'', color:'', size:'', pickup:'', retDate:'', day:1, price:0, deposit:0}];
+let invCart = [];
+let invAddingDress = null;
+
+function loadInvoiceSection() {
+  renderBookingList();
+}
+
+function renderBookingList() {
+  const container = document.getElementById('invBookingList');
+  if (!container) return;
+  const search = (document.getElementById('invSearch')?.value || '').toLowerCase();
+  const statusFilter = document.getElementById('invStatusFilter')?.value || '';
+  const bookings = ls.get('dr_bookings', []);
+  const dresses = ls.get('robe_dresses', []);
+  const users = ls.get('dr_users', []);
+
+  let filtered = bookings.slice().reverse().filter(b => {
+    if (statusFilter && b.status !== statusFilter) return false;
+    if (search) {
+      const dress = dresses.find(x => String(x.id) === String(b.dressId));
+      const user = users.find(x => String(x.id) === String(b.userId));
+      const hay = [b.id, dress?.name, user?.name, user?.email, b.userName, b.userEmail, b.dressName].join(' ').toLowerCase();
+      if (!hay.includes(search)) return false;
+    }
+    return true;
+  });
+
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty-state"><div class="ico">📋</div><p>ยังไม่มีรายการเช่า หรือไม่พบรายการที่ค้นหา</p></div>`;
+    return;
+  }
+
+  const statusLabel = {pending:'รอยืนยัน',confirmed:'ยืนยันแล้ว',renting:'กำลังเช่า',returned:'คืนแล้ว',cancelled:'ยกเลิก',waiting:'รอชำระ'};
+  const statusStyle = {
+    pending:`background:var(--s-bk-bg);color:var(--s-bk)`,
+    confirmed:`background:var(--s-ok-bg);color:var(--s-ok)`,
+    renting:`background:var(--s-rn-bg);color:var(--s-rn)`,
+    returned:`background:var(--s-na-bg);color:var(--s-na)`,
+    cancelled:`background:#fee2e2;color:#ef4444`,
+    waiting:`background:var(--s-ws-bg);color:var(--s-ws)`
+  };
+
+  container.innerHTML = '';
+  const tbl = document.createElement('table');
+  tbl.style.cssText = 'width:100%;border-collapse:collapse;font-size:.84rem';
+  tbl.innerHTML = `<thead><tr style="border-bottom:1.5px solid var(--border)">
+    <th style="padding:10px 16px;text-align:left;font-size:.71rem;font-weight:700;color:var(--text-3);white-space:nowrap">เลขที่</th>
+    <th style="padding:10px 12px;text-align:left;font-size:.71rem;font-weight:700;color:var(--text-3)">ลูกค้า</th>
+    <th style="padding:10px 12px;text-align:left;font-size:.71rem;font-weight:700;color:var(--text-3)">ชุด</th>
+    <th style="padding:10px 12px;text-align:left;font-size:.71rem;font-weight:700;color:var(--text-3);white-space:nowrap">วันรับ → คืน</th>
+    <th style="padding:10px 12px;text-align:left;font-size:.71rem;font-weight:700;color:var(--text-3)">สถานะ</th>
+    <th style="padding:10px 12px;text-align:left;font-size:.71rem;font-weight:700;color:var(--text-3)">ยอดรวม</th>
+    <th style="padding:10px 16px"></th>
+  </tr></thead>`;
+  const tbody = document.createElement('tbody');
+  filtered.forEach(b => {
+    const dress = dresses.find(x => String(x.id) === String(b.dressId));
+    const user  = users.find(x => String(x.id) === String(b.userId));
+    const uName  = user?.name || b.userName || b.userEmail || '—';
+    const uPhone = user?.phone || b.userPhone || '';
+    const dName  = dress?.name || b.dressName || '—';
+    const pickup = (b.pickupDate || b.startDate || '').split('T')[0];
+    const ret    = (b.returnDate || b.endDate || '').split('T')[0];
+    const dateRange = pickup ? `${pickup}${ret ? ' → '+ret : ''}` : '—';
+    const st = b.status || 'pending';
+    const stStyle = statusStyle[st] || `background:var(--s-na-bg);color:var(--s-na)`;
+    const total = b.total || b.rentTotal || b.totalRent || 0;
+    const fmt = n => n ? '฿'+Number(n).toLocaleString('th-TH',{minimumFractionDigits:0}) : '—';
+    const bid = String(b.id).replace(/'/g, '');
+    const tr = document.createElement('tr');
+    tr.style.cssText = 'border-bottom:1px solid var(--border);transition:background .12s';
+    tr.onmouseenter = () => tr.style.background = 'var(--surface)';
+    tr.onmouseleave = () => tr.style.background = '';
+    tr.innerHTML = `
+      <td style="padding:11px 16px;font-size:.77rem;font-weight:600;color:var(--text-2);white-space:nowrap">${b.id || '—'}</td>
+      <td style="padding:11px 12px"><div style="font-weight:600;color:var(--text-1)">${uName}</div>${uPhone?`<div style="font-size:.73rem;color:var(--text-3)">${uPhone}</div>`:''}</td>
+      <td style="padding:11px 12px;font-weight:500">${dName}</td>
+      <td style="padding:11px 12px;font-size:.79rem;color:var(--text-2);white-space:nowrap">${dateRange}</td>
+      <td style="padding:11px 12px"><span style="display:inline-block;padding:3px 9px;border-radius:980px;font-size:.7rem;font-weight:700;${stStyle}">${statusLabel[st]||st}</span></td>
+      <td style="padding:11px 12px;font-weight:600">${fmt(total)}</td>
+      <td style="padding:11px 16px;text-align:right">
+        <button class="btn btn-secondary btn-xs" style="gap:5px;white-space:nowrap" onclick="openReceiptModal('${bid}')">
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          พิมพ์ใบเสร็จ
+        </button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody);
+  container.appendChild(tbl);
+}
+
+function openReceiptModal(bookingId) {
+  invItems = [{name:'', color:'', size:'', pickup:'', retDate:'', day:1, price:0, deposit:0}];
+  const u = Session.load();
+  const shopInfo = ls.get('robe_shop_info', {});
+  const d = new Date();
+  document.getElementById('invSeller').value = u?.name || u?.email || '';
+  document.getElementById('invPhone').value  = shopInfo.phone || '';
+  document.getElementById('invDate').value   = d.toISOString().split('T')[0];
+  document.getElementById('invCustName').value = '';
+  document.getElementById('invCustPhone').value = '';
+  document.getElementById('invCustAddr').value = '';
+  document.getElementById('invNote').value = '';
+  const cnt = ls.get('dr_bookings', []).length + 1;
+  document.getElementById('invNo').value = `RCP-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(cnt).padStart(4,'0')}`;
+  if (bookingId) {
+    fillInvoiceFromBooking(bookingId);
+    document.getElementById('invModalTitle').textContent = 'พิมพ์ใบเสร็จ — #' + bookingId;
+  } else {
+    document.getElementById('invModalTitle').textContent = 'พิมพ์ใบเสร็จ';
+    invRenderItems();
+  }
+  document.getElementById('invModal').classList.add('on');
+}
+
+function closeReceiptModal() {
+  document.getElementById('invModal').classList.remove('on');
+}
+
+function fillInvoiceFromBooking(bid) {
+  if (!bid) return;
+  const b = ls.get('dr_bookings', []).find(x => String(x.id) === String(bid));
+  if (!b) return;
+  const dress = ls.get('robe_dresses', []).find(x => String(x.id) === String(b.dressId));
+  const user  = ls.get('dr_users', []).find(x => String(x.id) === String(b.userId));
+  document.getElementById('invCustName').value  = user?.name || b.userName || b.userEmail || '';
+  document.getElementById('invCustPhone').value = user?.phone || b.userPhone || '';
+  document.getElementById('invCustAddr').value  = user?.address || '';
+  const pickup  = (b.pickupDate || b.startDate || '').split('T')[0];
+  const retDate = (b.returnDate || b.endDate || '').split('T')[0];
+  const days = invCalcDays(pickup, retDate) || b.rentDays || 1;
+  const rentPrice = b.rentTotal || b.totalRent || ((dress?.price||0) * days) || b.total || 0;
+  const dep = b.deposit || dress?.deposit || 0;
+  invItems = [{
+    name: dress?.name || b.dressName || '—',
+    color: b.color || (dress?.colors || []).join(', ') || '',
+    size: b.size || (dress?.sizes || []).join(', ') || '',
+    pickup, retDate, day: days, price: rentPrice, deposit: dep
+  }];
+  invRenderItems();
+}
+
+function invCalcDays(a, b) {
+  if (!a || !b) return 0;
+  try { return Math.max(1, Math.round((new Date(b) - new Date(a)) / 86400000)); } catch { return 0; }
+}
+
+function invAddItem() {
+  invItems.push({name:'', color:'', size:'', pickup:'', retDate:'', day:1, price:0, deposit:0});
+  invRenderItems();
+}
+function invRemoveItem(i) {
+  if (invItems.length > 1) { invItems.splice(i, 1); invRenderItems(); }
+}
+function invAutoCalcDays(i) {
+  const it = invItems[i];
+  if (it.pickup && it.retDate) { it.day = invCalcDays(it.pickup, it.retDate) || 1; invRenderItems(); }
+}
+
+// ── Manual Rental — Dress Catalog ─────────────────────────────────────────────
+
+function openManualRentalModal() {
+  invCart = [];
+  document.getElementById('catSearch').value = '';
+  renderCatalogDresses();
+  renderCartList();
+  document.getElementById('catalogModal').classList.add('on');
+}
+
+function closeCatalogModal() {
+  document.getElementById('catalogModal').classList.remove('on');
+  document.getElementById('addDressModal').classList.remove('on');
+}
+
+function renderCatalogDresses() {
+  const grid = document.getElementById('catDressGrid');
+  if (!grid) return;
+  const q = (document.getElementById('catSearch')?.value || '').toLowerCase();
+  const dresses = ls.get('robe_dresses', []).filter(d => {
+    if (!d.available && d.available !== undefined) return false;
+    if (!q) return true;
+    return (d.name||'').toLowerCase().includes(q) || (d.category||'').toLowerCase().includes(q);
+  });
+  grid.innerHTML = '';
+  if (!dresses.length) {
+    grid.innerHTML = '<p style="color:var(--text-3);font-size:.84rem;grid-column:1/-1;padding:24px 0;text-align:center">ไม่พบชุด</p>';
+    return;
+  }
+  dresses.forEach(d => {
+    const card = document.createElement('div');
+    card.style.cssText = 'background:#fff;border:1.5px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:all .15s';
+    card.onmouseenter = () => { card.style.borderColor='var(--brand)'; card.style.boxShadow='0 0 0 3px var(--brand-light)'; };
+    card.onmouseleave = () => { card.style.borderColor='var(--border)'; card.style.boxShadow=''; };
+    card.onclick = () => openAddDressModal(d);
+    const imgWrap = document.createElement('div');
+    imgWrap.style.cssText = 'width:100%;aspect-ratio:1;overflow:hidden;background:var(--surface);display:flex;align-items:center;justify-content:center';
+    const cover = imageSrc(d.images?.[d.mainIdx ?? d.mainImageIdx ?? 0]) || imageSrc(d.images?.[0]);
+    if (cover) {
+      const img = document.createElement('img');
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover';
+      img.src = cover;
+      imgWrap.appendChild(img);
+    } else {
+      imgWrap.innerHTML = '<svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" style="opacity:.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>';
+    }
+    card.appendChild(imgWrap);
+    const info = document.createElement('div');
+    info.style.cssText = 'padding:8px 10px';
+    info.innerHTML = `<div style="font-size:.77rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.name||'—'}</div><div style="font-size:.71rem;color:var(--text-3)">฿${(d.price||0).toLocaleString()}/วัน</div>`;
+    card.appendChild(info);
+    grid.appendChild(card);
+  });
+}
+
+function openAddDressModal(dress) {
+  invAddingDress = dress;
+  document.getElementById('addDressTitle').textContent = dress.name || 'กำหนดรายละเอียดชุด';
+  const preview = document.getElementById('addDressPreview');
+  preview.innerHTML = '';
+  const cover = imageSrc(dress.images?.[dress.mainIdx ?? dress.mainImageIdx ?? 0]) || imageSrc(dress.images?.[0]);
+  if (cover) {
+    const img = document.createElement('img');
+    img.style.cssText = 'width:68px;height:68px;object-fit:cover;border-radius:8px;flex-shrink:0';
+    img.src = cover;
+    preview.appendChild(img);
+  }
+  const info = document.createElement('div');
+  info.innerHTML = `<div style="font-weight:600;font-size:.88rem">${dress.name||''}</div><div style="font-size:.78rem;color:var(--text-2);margin-top:2px">฿${(dress.price||0).toLocaleString()}/วัน</div>`;
+  preview.appendChild(info);
+  document.getElementById('addDressColor').value = '';
+  document.getElementById('addDressSize').value  = '';
+  document.getElementById('addDressPickup').value = '';
+  document.getElementById('addDressRet').value   = '';
+  document.getElementById('addDressDays').value  = '1';
+  document.getElementById('addDressPPD').value   = dress.price || '';
+  document.getElementById('addDressDeposit').value = dress.deposit || '';
+  document.getElementById('addDressTotal').value = dress.price || '';
+  document.getElementById('addDressModal').classList.add('on');
+}
+
+function closeAddDressModal() {
+  document.getElementById('addDressModal').classList.remove('on');
+  invAddingDress = null;
+}
+
+function addDressAutoCalcDays() {
+  const a = document.getElementById('addDressPickup').value;
+  const b = document.getElementById('addDressRet').value;
+  if (a && b) {
+    const days = Math.max(1, Math.round((new Date(b) - new Date(a)) / 86400000));
+    document.getElementById('addDressDays').value = days;
+    addDressCalcTotal();
+  }
+}
+
+function addDressCalcTotal() {
+  const days = +document.getElementById('addDressDays').value || 1;
+  const ppd  = +document.getElementById('addDressPPD').value || 0;
+  document.getElementById('addDressTotal').value = days * ppd;
+}
+
+function confirmAddDress() {
+  if (!invAddingDress) return;
+  const pickup  = document.getElementById('addDressPickup').value;
+  const retDate = document.getElementById('addDressRet').value;
+  if (!pickup || !retDate) { toast('กรุณาระบุวันรับและวันคืนชุด', 'err'); return; }
+  invCart.push({
+    name:    invAddingDress.name || '—',
+    color:   document.getElementById('addDressColor').value,
+    size:    document.getElementById('addDressSize').value,
+    pickup, retDate,
+    day:     +document.getElementById('addDressDays').value || 1,
+    price:   +document.getElementById('addDressTotal').value || 0,
+    deposit: +document.getElementById('addDressDeposit').value || 0
+  });
+  closeAddDressModal();
+  renderCartList();
+  toast('เพิ่มชุดลงรายการแล้ว', 'ok');
+}
+
+function renderCartList() {
+  const wrap     = document.getElementById('catCartWrap');
+  const list     = document.getElementById('catCartList');
+  const countEl  = document.getElementById('catCartCount');
+  const btn      = document.getElementById('catProceedBtn');
+  if (!wrap) return;
+  if (!invCart.length) {
+    wrap.style.display = 'none';
+    countEl.textContent = 'ยังไม่ได้เลือกชุด';
+    btn.disabled = true;
+    return;
+  }
+  wrap.style.display = 'block';
+  countEl.textContent = `เลือก ${invCart.length} รายการ`;
+  btn.disabled = false;
+  list.innerHTML = '';
+  invCart.forEach((it, i) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--surface);border-radius:9px;margin-bottom:6px;font-size:.82rem';
+    row.innerHTML = `
+      <div style="flex:1">
+        <span style="font-weight:600">${it.name}</span>${it.color?` <span style="color:var(--text-3)">· ${it.color}</span>`:''}${it.size?` <span style="color:var(--text-3)">· ${it.size}</span>`:''}
+        <div style="font-size:.73rem;color:var(--text-3);margin-top:1px">${it.pickup} → ${it.retDate} · ${it.day} วัน · ฿${it.price.toLocaleString()}</div>
+      </div>
+      <button type="button" style="background:none;border:none;cursor:pointer;color:var(--text-3);padding:4px;font-size:.9rem;line-height:1" onclick="removeCartItem(${i})">✕</button>`;
+    list.appendChild(row);
+  });
+}
+
+function removeCartItem(i) {
+  invCart.splice(i, 1);
+  renderCartList();
+}
+
+function proceedToReceiptFromCart() {
+  if (!invCart.length) return;
+  invItems = invCart.map(it => ({...it}));
+  closeCatalogModal();
+  openReceiptModal(null);
+}
+
+function invRenderItems() {
+  const wrap = document.getElementById('invItemsWrap');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  invItems.forEach((it, i) => {
+    const card = document.createElement('div');
+    card.className = 'inv-item-card';
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:.78rem;font-weight:700;color:var(--text-3)">รายการที่ ${i+1}</span>
+        ${invItems.length > 1 ? `<button type="button" class="btn btn-secondary btn-xs" style="color:#ef4444;border-color:#fca5a5" onclick="invRemoveItem(${i})">ลบ</button>` : ''}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div class="field"><label>ชื่อชุด</label>
+          <input type="text" value="${it.name.replace(/"/g,'&quot;')}" placeholder="ชื่อชุด…" oninput="invItems[${i}].name=this.value"/>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+          <div class="field"><label>สี</label><input type="text" value="${(it.color||'').replace(/"/g,'&quot;')}" placeholder="สี" oninput="invItems[${i}].color=this.value"/></div>
+          <div class="field"><label>ไซซ์</label><input type="text" value="${(it.size||'').replace(/"/g,'&quot;')}" placeholder="ไซซ์" oninput="invItems[${i}].size=this.value"/></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+          <div class="field"><label>วันรับชุด</label><input type="date" value="${it.pickup||''}" oninput="invItems[${i}].pickup=this.value;invAutoCalcDays(${i})"/></div>
+          <div class="field"><label>วันคืนชุด</label><input type="date" value="${it.retDate||''}" oninput="invItems[${i}].retDate=this.value;invAutoCalcDays(${i})"/></div>
+        </div>
+        <div style="display:grid;grid-template-columns:56px 1fr 1fr;gap:9px">
+          <div class="field"><label>วัน</label><input type="number" value="${it.day}" min="1" style="text-align:center" oninput="invItems[${i}].day=+this.value||1;invCalcSummary()"/></div>
+          <div class="field"><label>ค่าเช่า (฿)</label><input type="number" value="${it.price}" min="0" step="1" oninput="invItems[${i}].price=+this.value||0;invCalcSummary()"/></div>
+          <div class="field"><label>มัดจำ (฿)</label><input type="number" value="${it.deposit}" min="0" step="1" oninput="invItems[${i}].deposit=+this.value||0;invCalcSummary()"/></div>
+        </div>
+      </div>`;
+    wrap.appendChild(card);
+  });
+  invCalcSummary();
+}
+
+function invCalcSummary() {
+  const rent  = invItems.reduce((s, it) => s + (+it.price||0), 0);
+  const dep   = invItems.reduce((s, it) => s + (+it.deposit||0), 0);
+  const total = rent + dep;
+  const fmt = n => '฿' + n.toLocaleString('th-TH', {minimumFractionDigits:2});
+  const el = id => document.getElementById(id);
+  if (el('invSubRent'))  el('invSubRent').textContent  = fmt(rent);
+  if (el('invSubDep'))   el('invSubDep').textContent   = fmt(dep);
+  if (el('invGrand'))    el('invGrand').textContent    = fmt(total);
+  if (el('invWords'))    el('invWords').textContent    = '( ' + invBahtText(total) + ' )';
+}
+
+function invBahtText(n) {
+  const ones=['','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'];
+  const tens=['','สิบ','ยี่สิบ','สามสิบ','สี่สิบ','ห้าสิบ','หกสิบ','เจ็ดสิบ','แปดสิบ','เก้าสิบ'];
+  if (!n || n === 0) return 'ศูนย์บาทถ้วน';
+  let b = Math.floor(n), s = Math.round((n - b) * 100);
+  function chunk(x) {
+    if (!x) return '';
+    if (x < 10) return ones[x];
+    if (x === 10) return 'สิบ';
+    if (x < 20) return 'สิบ' + ones[x-10];
+    return tens[Math.floor(x/10)] + (x%10 ? ones[x%10] : '');
+  }
+  let r = '';
+  if (b >= 1000000) { r += chunk(Math.floor(b/1000000)) + 'ล้าน'; b %= 1000000; }
+  if (b >= 100000)  { r += chunk(Math.floor(b/100000))  + 'แสน';  b %= 100000;  }
+  if (b >= 10000)   { r += chunk(Math.floor(b/10000))   + 'หมื่น'; b %= 10000;  }
+  if (b >= 1000)    { r += chunk(Math.floor(b/1000))    + 'พัน';   b %= 1000;   }
+  if (b >= 100)     { r += chunk(Math.floor(b/100))     + 'ร้อย';  b %= 100;    }
+  if (b > 0) r += chunk(b);
+  r += 'บาท';
+  if (s > 0) r += chunk(s) + 'สตางค์'; else r += 'ถ้วน';
+  return r;
+}
+
+function doPrintInvoice() {
+  const area = document.getElementById('invPrintArea');
+  area.innerHTML = invBuildPage('ต้นฉบับ', 1, 2) + invBuildPage('สำเนา', 2, 2);
+  setTimeout(() => { window.print(); setTimeout(() => { area.innerHTML = ''; }, 800); }, 120);
+}
+
+function invBuildPage(copyType, pageNum, totalPages) {
+  const shopInfo = ls.get('robe_shop_info', {});
+  const logo     = ls.get('robe_logo', null);
+  const invNo    = document.getElementById('invNo').value || '—';
+  const invDate  = document.getElementById('invDate').value || '';
+  const seller   = document.getElementById('invSeller').value || '—';
+  const phone    = document.getElementById('invPhone').value || (shopInfo.phone || '—');
+  const custName = document.getElementById('invCustName').value || '';
+  const custPh   = document.getElementById('invCustPhone').value || '';
+  const custAddr = document.getElementById('invCustAddr').value || '';
+  const note     = document.getElementById('invNote').value || '';
+  const shopName = shopInfo.name || 'Robe.';
+  const shopAddr = shopInfo.address || '';
+  const shopLine = shopInfo.line || '';
+
+  let dateStr = '—';
+  if (invDate) {
+    const d = new Date(invDate);
+    const m = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+    dateStr = `${d.getDate()} ${m[d.getMonth()]} ${d.getFullYear()+543}`;
+  }
+  const fmt = n => n.toLocaleString('th-TH', {minimumFractionDigits:2});
+  const rent  = invItems.reduce((s, it) => s + (+it.price||0), 0);
+  const dep   = invItems.reduce((s, it) => s + (+it.deposit||0), 0);
+  const total = rent + dep;
+
+  const logoHtml = logo
+    ? `<img src="${logo}" class="inv-logo" alt="${shopName}">`
+    : `<div style="font-size:20px;font-weight:800;letter-spacing:-.02em;color:#1d1d1f">Robe<span style="color:#e69f9f">.</span></div>`;
+
+  const rows = invItems.map((it, i) => {
+    const details = [
+      it.color ? 'สี: '+it.color : '',
+      it.size  ? 'ไซซ์: '+it.size : '',
+      it.pickup  ? 'รับ: '+it.pickup : '',
+      it.retDate ? 'คืน: '+it.retDate : ''
+    ].filter(Boolean).join(' &nbsp;|&nbsp; ');
+    return `<tr>
+      <td class="td-num">${i+1}</td>
+      <td><div>${it.name||'—'}</div>${details?`<div class="sub-detail">${details}</div>`:''}</td>
+      <td class="td-c">${it.day||1}</td>
+      <td class="td-r">${fmt(+it.price||0)}</td>
+      <td class="td-r">${fmt(+it.price||0)}</td>
+    </tr>${(+it.deposit>0)?`<tr><td></td><td><div class="sub-detail" style="color:#aaa">เงินมัดจำ</div></td><td></td><td class="td-r" style="color:#aaa;font-size:10.5px">${fmt(+it.deposit)}</td><td class="td-r" style="color:#aaa;font-size:10.5px">${fmt(+it.deposit)}</td></tr>`:''}`;
+  }).join('');
+
+  return `<div class="inv-page">
+    <div class="inv-corner">${pageNum}</div>
+    <div class="inv-hdr">
+      <div>${logoHtml}</div>
+      <div class="inv-doc"><div class="inv-doc-title">ใบเสร็จรับเงิน</div><div class="inv-doc-sub">${copyType}</div></div>
+    </div>
+    <hr class="inv-hr">
+    <div class="inv-meta">
+      <div class="inv-company">
+        <strong>${shopName}</strong><br>
+        ${shopAddr?shopAddr.replace(/\n/g,'<br>')+'<br>':''}
+        ${shopInfo.phone?'โทร: '+shopInfo.phone:''}${shopLine?' &nbsp;|&nbsp; LINE: '+shopLine:''}
+      </div>
+      <div class="inv-meta-right">
+        <div class="inv-ref-row"><span class="inv-ref-lbl">เลขที่</span><span class="inv-ref-val">${invNo}</span></div>
+        <div class="inv-ref-row"><span class="inv-ref-lbl">วันที่</span><span class="inv-ref-val">${dateStr}</span></div>
+        <div class="inv-ref-row"><span class="inv-ref-lbl">ผู้ขาย</span><span class="inv-ref-val">${seller}</span></div>
+        <div class="inv-phone-row"><span class="inv-phone-lbl">โทรศัพท์</span><span>${phone}</span></div>
+      </div>
+    </div>
+    ${custName?`<div class="inv-cust-section">
+      <div class="inv-cust-lbl">ลูกค้า</div>
+      <div class="inv-cust-name">${custName}</div>
+      ${custPh?`<div class="inv-cust-addr">โทร: ${custPh}</div>`:''}
+      ${custAddr?`<div class="inv-cust-addr">${custAddr.replace(/\n/g,'<br>')}</div>`:''}
+    </div>`:''}
+    <table class="inv-tbl">
+      <thead><tr>
+        <th style="width:26px;text-align:center">#</th>
+        <th>รายละเอียด</th>
+        <th style="width:36px;text-align:center">วัน</th>
+        <th style="width:88px;text-align:right">ราคา (฿)</th>
+        <th style="width:88px;text-align:right">รวม (฿)</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="inv-sum-wrap">
+      <div class="inv-sum-box">
+        <div class="inv-sum-row"><span>ค่าเช่าชุด</span><span>${fmt(rent)}</span></div>
+        ${dep>0?`<div class="inv-sum-row"><span>เงินมัดจำ</span><span>${fmt(dep)}</span></div>`:''}
+        <div class="inv-sum-total"><span>รวมทั้งสิ้น</span><span>${fmt(total)} บาท</span></div>
+      </div>
+    </div>
+    <div class="inv-words">( ${invBahtText(total)} )</div>
+    ${note?`<div class="inv-note-lbl">หมายเหตุ</div><div class="inv-note-txt">${note.replace(/\n/g,'<br>')}</div>`:''}
+    <div class="inv-footer">
+      ใบเสร็จรับเงินฉบับนี้ถือเป็นหลักฐานการชำระเงินสำหรับการเช่าชุด<br>
+      กรุณาเก็บใบเสร็จนี้ไว้เป็นหลักฐานการทำธุรกรรม · ${shopName} ขอบคุณที่ใช้บริการ
+    </div>
+    <div class="inv-pgnum">หน้าที่ ${pageNum}/${totalPages}</div>
+  </div>`;
+}
+</script>
+</body>
+</html>

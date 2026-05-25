@@ -1,0 +1,1612 @@
+﻿<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Robe — ร้านเช่าชุดพรีเมียม</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --surface: #f5f5f7;
+      --surface-hover: #ebebed;
+      --brand: #e69f9f;
+      --brand-hover: #d98f8f;
+      --brand-light: #fff1f2;
+      --brand-mid: #fda4af;
+      --text-1: #1d1d1f;
+      --text-2: #6e6e73;
+      --text-3: #aeaeb2;
+      --border: rgba(0,0,0,0.08);
+      --border-2: rgba(0,0,0,0.14);
+      --s-ok: #10b981; --s-ok-bg: #d1fae5;
+      --s-bk: #d97706; --s-bk-bg: #fef3c7;
+      --s-rn: #2563eb; --s-rn-bg: #dbeafe;
+      --s-ws: #7c3aed; --s-ws-bg: #ede9fe;
+      --s-na: #9ca3af; --s-na-bg: #f3f4f6;
+      --shadow: 0 2px 16px rgba(0,0,0,0.06);
+      --shadow-lg: 0 8px 36px rgba(0,0,0,0.11);
+      --r: 22px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font); background: var(--bg); color: var(--text-1); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+      height: 56px;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 28px;
+    }
+    .logo { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-1); text-decoration: none; display:inline-flex; align-items:center; min-height:32px; }
+    .logo img { height:32px; max-width:130px; object-fit:contain; display:block; }
+    .logo span { color: var(--brand); }
+    .nav-links { display: flex; gap: 24px; list-style: none; }
+    .nav-links a { font-size: 0.875rem; font-weight: 500; color: var(--text-2); text-decoration: none; transition: color .2s; }
+    .nav-links a:hover, .nav-links a.on { color: var(--text-1); }
+    .nav-links a.on { color: var(--brand); }
+    .nav-end { display: flex; gap: 10px; align-items: center; }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      font-family: var(--font); font-weight: 600; border: none; border-radius: 980px;
+      cursor: pointer; transition: all .2s; text-decoration: none; white-space: nowrap;
+    }
+    .btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+    .btn-lg  { font-size: .95rem; padding: 13px 28px; }
+    .btn-md  { font-size: .875rem; padding: 10px 20px; }
+    .btn-sm  { font-size: .8rem; padding: 8px 15px; }
+    .btn-xs  { font-size: .75rem; padding: 6px 12px; }
+
+    .btn-primary { background: var(--brand); color: #fff; box-shadow: 0 2px 8px rgba(230,159,159,.25); }
+    .btn-primary:hover:not(:disabled) { background: var(--brand-hover); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(230,159,159,.3); }
+    .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+
+    .btn-secondary { background: var(--surface); color: var(--text-1); border: 1px solid var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-hover); }
+
+    .btn-ghost { background: transparent; color: var(--text-2); }
+    .btn-ghost:hover { color: var(--text-1); background: var(--surface); }
+
+    /* USER MENU */
+    .user-menu { position: relative; }
+    .user-btn {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 980px; padding: 5px 14px 5px 6px;
+      cursor: pointer; transition: all .2s; font-family: var(--font);
+    }
+    .user-btn:hover { border-color: var(--border-2); background: var(--surface-hover); }
+    .user-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--brand); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .72rem; font-weight: 700; flex-shrink: 0;
+      text-transform: uppercase;
+    }
+    .user-name { font-size: .82rem; font-weight: 600; color: var(--text-1); max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .user-dropdown {
+      display: none; position: absolute; top: calc(100% + 8px); right: 0;
+      background: #fff; border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: var(--shadow-lg); min-width: 180px; overflow: hidden;
+      z-index: 999;
+    }
+    .user-dropdown.open { display: block; }
+    .user-dropdown a, .user-dropdown button {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 16px; font-size: .84rem; font-weight: 500;
+      color: var(--text-1); text-decoration: none;
+      background: none; border: none; width: 100%; cursor: pointer;
+      font-family: var(--font); transition: background .15s; text-align: left;
+    }
+    .user-dropdown a:hover, .user-dropdown button:hover { background: var(--surface); }
+    .user-dropdown .sep { height: 1px; background: var(--border); margin: 4px 0; }
+    .user-dropdown .logout { color: #ef4444; }
+
+    /* AVAILABILITY BADGE */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: .73rem; font-weight: 600; padding: 4px 9px; border-radius: 980px;
+    }
+    .badge .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .b-ok  { color: var(--s-ok); background: var(--s-ok-bg); }
+    .b-ok  .dot { background: var(--s-ok); }
+    .b-bk  { color: var(--s-bk); background: var(--s-bk-bg); }
+    .b-bk  .dot { background: var(--s-bk); }
+    .b-rn  { color: var(--s-rn); background: var(--s-rn-bg); }
+    .b-rn  .dot { background: var(--s-rn); }
+    .b-ws  { color: var(--s-ws); background: var(--s-ws-bg); }
+    .b-ws  .dot { background: var(--s-ws); }
+    .b-na  { color: var(--s-na); background: var(--s-na-bg); }
+    .b-na  .dot { background: var(--s-na); }
+
+    /* HERO SLIDER */
+    .slider-wrap {
+      position: relative;
+      margin-top: 56px; /* nav height */
+      height: 72vh; min-height: 420px; max-height: 720px;
+      overflow: hidden;
+      background: #111;
+    }
+
+    .slide {
+      position: absolute; inset: 0;
+      opacity: 0; transition: opacity .7s ease;
+      pointer-events: none;
+    }
+    .slide.active { opacity: 1; pointer-events: auto; }
+
+    .slide-img {
+      width: 100%; height: 100%; object-fit: cover; object-position: center;
+      display: block;
+    }
+
+    /* gradient placeholder when no image */
+    .slide-placeholder {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 6rem; user-select: none;
+    }
+
+    /* dark overlay for text legibility */
+    .slide-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        105deg,
+        rgba(0,0,0,.52) 0%,
+        rgba(0,0,0,.18) 55%,
+        transparent 100%
+      );
+    }
+
+    /* slide text content */
+    .slide-content {
+      position: absolute;
+      bottom: 14%; left: 7%;
+      color: #fff;
+      max-width: 460px;
+    }
+    .slide-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+      background: rgba(230,159,159,.85); color: #fff;
+      padding: 4px 12px; border-radius: 980px; margin-bottom: 14px;
+    }
+    .slide-content h2 {
+      font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+      font-weight: 700; letter-spacing: -.03em; line-height: 1.18;
+      text-shadow: 0 2px 16px rgba(0,0,0,.3);
+      margin-bottom: 10px;
+    }
+    .slide-content p {
+      font-size: 1rem; opacity: .88; margin-bottom: 22px; line-height: 1.55;
+      text-shadow: 0 1px 8px rgba(0,0,0,.3);
+    }
+    .slide-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* ARROWS */
+    .slider-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      z-index: 20;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(255,255,255,.18);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,.28);
+      color: #fff; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .95rem; font-weight: 700;
+      transition: background .2s, transform .2s;
+      user-select: none;
+    }
+    .slider-arrow:hover { background: rgba(255,255,255,.3); transform: translateY(-50%) scale(1.08); }
+    .slider-arrow.prev { left: 18px; }
+    .slider-arrow.next { right: 18px; }
+
+    /* DOTS */
+    .slider-dots {
+      position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 7px; z-index: 20;
+    }
+    .dot-btn {
+      width: 7px; height: 7px; border-radius: 980px;
+      background: rgba(255,255,255,.45); border: none; cursor: pointer;
+      transition: all .28s; padding: 0; outline: none;
+    }
+    .dot-btn.on { width: 22px; background: #fff; }
+
+    /* SLIDE COUNT */
+    .slide-count {
+      position: absolute; top: 18px; right: 20px; z-index: 20;
+      font-size: .75rem; font-weight: 600; color: rgba(255,255,255,.75);
+      background: rgba(0,0,0,.25); backdrop-filter: blur(8px);
+      padding: 4px 11px; border-radius: 980px;
+    }
+
+    /* SECTION */
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+    .filter-row {
+      padding: 32px 0 0;
+      display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    }
+    .chips { display: flex; gap: 7px; flex-wrap: wrap; }
+    .chip {
+      font-size: .82rem; font-weight: 500; padding: 7px 15px; border-radius: 980px;
+      border: 1.5px solid var(--border); background: var(--bg); color: var(--text-2);
+      cursor: pointer; transition: all .18s; user-select: none;
+    }
+    .chip:hover { border-color: var(--border-2); color: var(--text-1); }
+    .chip.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+    .search-box { margin-left: auto; position: relative; }
+    .search-box input {
+      font-family: var(--font); font-size: .85rem; padding: 9px 16px 9px 36px;
+      border-radius: 980px; border: 1.5px solid var(--border); background: var(--surface);
+      color: var(--text-1); width: 188px; outline: none; transition: all .2s;
+    }
+    .search-box input:focus { border-color: var(--brand); background: #fff; width: 220px; }
+    .search-box input::placeholder { color: var(--text-3); }
+    .search-box svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
+
+    .section-head { padding: 28px 0 0; display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+    .section-head h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.025em; }
+    .section-head .cnt { font-size: .85rem; color: var(--text-3); }
+
+    /* SORT BUTTON + PANEL */
+    .sort-wrap { position: relative; }
+    .sort-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font); font-size: .82rem; font-weight: 600;
+      color: var(--text-1); background: var(--surface);
+      border: 1.5px solid var(--border); border-radius: 980px;
+      padding: 7px 14px; cursor: pointer; transition: all .2s;
+      white-space: nowrap;
+    }
+    .sort-btn:hover { border-color: var(--border-2); background: var(--surface-hover); }
+    .sort-btn.active { border-color: var(--brand); color: var(--brand); background: var(--brand-light); }
+    .sort-btn svg { transition: transform .2s; }
+    .sort-btn.open svg { transform: rotate(180deg); }
+
+    .sort-panel {
+      display: none; position: absolute; top: calc(100% + 8px); right: 0;
+      background: #fff; border: 1px solid var(--border); border-radius: 18px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.13); min-width: 280px;
+      z-index: 500; overflow: hidden;
+    }
+    .sort-panel.open { display: block; }
+
+    .sp-section { padding: 14px 16px; }
+    .sp-section + .sp-section { border-top: 1px solid var(--border); }
+    .sp-label {
+      font-size: .72rem; font-weight: 700; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--text-3); margin-bottom: 10px;
+    }
+
+    /* Sort radio rows */
+    .sp-radios { display: flex; flex-direction: column; gap: 2px; }
+    .sp-radio {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px; border-radius: 10px; cursor: pointer;
+      font-size: .86rem; font-weight: 500; color: var(--text-1);
+      transition: background .15s; user-select: none;
+    }
+    .sp-radio:hover { background: var(--surface); }
+    .sp-radio.on { background: var(--brand-light); color: var(--brand); }
+    .sp-radio .radio-dot {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 2px solid var(--border-2); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .15s;
+    }
+    .sp-radio.on .radio-dot { border-color: var(--brand); background: var(--brand); }
+    .sp-radio.on .radio-dot::after {
+      content: ''; width: 6px; height: 6px;
+      border-radius: 50%; background: #fff;
+    }
+
+    /* Color swatches picker */
+    .sp-colors { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sp-color-swatch {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 2.5px solid rgba(255,255,255,.9);
+      outline: 2px solid transparent;
+      cursor: pointer; transition: all .18s;
+      box-shadow: 0 1px 4px rgba(0,0,0,.15);
+    }
+    .sp-color-swatch:hover { transform: scale(1.18); }
+    .sp-color-swatch.on { outline-color: var(--brand); transform: scale(1.1); }
+
+    /* Gender pills */
+    .sp-gender { display: flex; gap: 6px; flex-wrap: wrap; }
+    .sp-pill {
+      font-family: var(--font); font-size: .8rem; font-weight: 600;
+      padding: 6px 14px; border-radius: 980px;
+      border: 1.5px solid var(--border); background: var(--bg);
+      color: var(--text-2); cursor: pointer; transition: all .18s;
+    }
+    .sp-pill:hover { border-color: var(--border-2); color: var(--text-1); }
+    .sp-pill.on { border-color: var(--brand); background: var(--brand-light); color: var(--brand); }
+
+    /* Reset row */
+    .sp-footer {
+      padding: 10px 16px 14px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .sp-active-count {
+      font-size: .78rem; color: var(--brand); font-weight: 600;
+    }
+    .sp-reset {
+      font-family: var(--font); font-size: .8rem; font-weight: 600;
+      color: var(--text-2); background: none; border: none;
+      cursor: pointer; padding: 4px 8px; border-radius: 8px;
+      transition: all .15s;
+    }
+    .sp-reset:hover { color: var(--text-1); background: var(--surface); }
+
+    /* PRODUCT CARD */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 18px;
+      padding: 22px 0 80px;
+    }
+
+    .card {
+      background: var(--bg); border-radius: var(--r); border: 1px solid var(--border);
+      box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+      transition: box-shadow .3s, transform .3s; cursor: pointer;
+    }
+    .card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+
+    .card-img {
+      position: relative; aspect-ratio: 3/4; overflow: hidden; background: var(--surface);
+    }
+    .card-img .mock {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.2rem; user-select: none;
+    }
+    .card-img img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .5s; display:block; }
+    .card:hover .card-img img { transform: scale(1.04); }
+    .card-img .badge-pos { position: absolute; top: 11px; left: 11px; }
+    .card-img .wish {
+      position: absolute; top: 9px; right: 9px;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: rgba(255,255,255,.82); backdrop-filter: blur(8px);
+      border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      color: var(--text-2); transition: all .2s; font-size: .85rem;
+    }
+    .card-img .wish:hover { color: var(--brand); background: #fff; }
+
+    .card-body { padding: 14px 15px 10px; flex: 1; display: flex; flex-direction: column; gap: 5px; }
+    .card-name { font-size: .9rem; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+    .card-meta { font-size: .75rem; color: var(--text-2); display: flex; align-items: center; gap: 4px; }
+    .swatches { display: flex; gap: 4px; margin-top: 1px; }
+    .swatch {
+      width: 13px; height: 13px; border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,.9); outline: 1.5px solid rgba(0,0,0,.1);
+      cursor: pointer; transition: transform .2s;
+    }
+    .swatch:hover { transform: scale(1.28); }
+    .swatch.on { outline: 2px solid var(--brand); }
+
+    .price-row { display: flex; align-items: baseline; gap: 5px; margin-top: 3px; }
+    .price { font-size: 1.05rem; font-weight: 700; color: var(--brand); letter-spacing: -.02em; }
+    .price-unit { font-size: .73rem; color: var(--text-3); }
+    .deposit { font-size: .73rem; color: var(--text-3); margin-left: auto; }
+
+    .card-foot {
+      padding: 10px 15px 14px; display: flex; gap: 7px;
+      border-top: 1px solid var(--border);
+    }
+    .card-foot .btn { flex: 1; }
+
+    /* EMPTY */
+    .empty { grid-column: 1/-1; text-align: center; padding: 64px 24px; }
+    .empty .ico { font-size: 2.8rem; margin-bottom: 14px; }
+    .empty h3 { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+    .empty p  { font-size: .875rem; color: var(--text-2); margin-bottom: 18px; }
+
+    /* MOBILE NAV */
+    .mob-nav {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 800;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-top: 1px solid var(--border);
+      padding: 6px 0 max(6px, env(safe-area-inset-bottom));
+    }
+    .mob-nav ul { display: flex; justify-content: space-around; list-style: none; }
+    .mob-nav a {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 4px 14px; text-decoration: none; color: var(--text-3);
+      font-size: .62rem; font-weight: 500; transition: color .2s;
+    }
+    .mob-nav a.on { color: var(--brand); }
+    .mob-nav svg { width: 22px; height: 22px; }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(6px);
+      background: #1d1d1f; color: #fff; font-size: .84rem; font-weight: 500;
+      padding: 11px 20px; border-radius: 980px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.18);
+      z-index: 9999; opacity: 0; transition: all .28s; pointer-events: none; white-space: nowrap;
+    }
+    .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* RESPONSIVE */
+    @media (max-width: 1080px) { .grid { grid-template-columns: repeat(3,1fr); } }
+    @media (max-width: 768px) {
+      nav { padding: 0 18px; }
+      .nav-links, .nav-end .btn-ghost { display: none; }
+      .slider-wrap { height: 55vh; min-height: 300px; }
+      .slide-content { bottom: 12%; left: 5%; }
+      .slider-arrow { width: 36px; height: 36px; }
+      .wrap { padding: 0 18px; }
+      .grid { grid-template-columns: repeat(2,1fr); gap: 12px; }
+      .search-box input { width: 150px; }
+      .search-box input:focus { width: 150px; }
+      .mob-nav { display: block; }
+      body { padding-bottom: 70px; }
+    }
+    @media (max-width: 420px) {
+      .card-foot { flex-direction: column; gap: 6px; }
+      .sort-panel { right: -10px; min-width: calc(100vw - 36px); max-width: 340px; }
+    }
+
+    /* ── CART ───────────────────────────────────────────────────────── */
+    .cart-icon-btn {
+      position: relative; background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 980px; width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all .2s; flex-shrink: 0;
+    }
+    .cart-icon-btn:hover { background: var(--surface-hover); border-color: var(--border-2); }
+    .cart-icon-btn svg { color: var(--text-2); }
+    .cart-cnt {
+      position: absolute; top: -5px; right: -5px;
+      background: var(--brand); color: #fff;
+      font-size: .6rem; font-weight: 700;
+      min-width: 17px; height: 17px; border-radius: 980px;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0 4px; border: 2px solid #fff;
+      display: none;
+    }
+    .cart-cnt.has { display: flex; }
+
+    .cart-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.38);
+      z-index: 1200; opacity: 0; pointer-events: none; transition: opacity .25s;
+    }
+    .cart-overlay.open { opacity: 1; pointer-events: auto; }
+
+    .cart-drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; width: 420px; max-width: 95vw;
+      background: #fff; z-index: 1201;
+      box-shadow: -4px 0 40px rgba(0,0,0,.13);
+      display: flex; flex-direction: column;
+      transform: translateX(100%); transition: transform .28s cubic-bezier(.22,.61,.36,1);
+    }
+    .cart-drawer.open { transform: translateX(0); }
+
+    .cart-hd {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 20px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .cart-hd-title {
+      display: flex; align-items: center; gap: 9px;
+      font-size: 1rem; font-weight: 700; color: var(--text-1);
+    }
+    .cart-hd-badge {
+      background: var(--brand-light); color: var(--brand);
+      font-size: .7rem; font-weight: 700; padding: 2px 8px; border-radius: 980px;
+    }
+    .cart-close-btn {
+      background: var(--surface); border: none; border-radius: 50%;
+      width: 32px; height: 32px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .9rem; color: var(--text-2); transition: all .15s;
+    }
+    .cart-close-btn:hover { background: var(--surface-hover); color: var(--text-1); }
+
+    .cart-body { flex: 1; overflow-y: auto; padding: 0; }
+
+    .cart-empty {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100%; padding: 48px 24px; text-align: center; color: var(--text-3);
+    }
+    .cart-empty .ico { font-size: 3rem; margin-bottom: 12px; }
+    .cart-empty p { font-size: .88rem; line-height: 1.6; }
+
+    .cart-item {
+      display: flex; gap: 12px; padding: 14px 20px;
+      border-bottom: 1px solid var(--border); transition: background .12s;
+    }
+    .cart-item:hover { background: var(--surface); }
+    .cart-item-img {
+      width: 68px; height: 68px; border-radius: 12px; object-fit: cover;
+      background: var(--surface); flex-shrink: 0; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+    }
+    .cart-item-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-name { font-size: .9rem; font-weight: 600; color: var(--text-1); margin-bottom: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cart-item-meta { font-size: .76rem; color: var(--text-3); margin-bottom: 6px; }
+    .cart-item-price { font-size: .84rem; font-weight: 700; color: var(--brand); }
+    .cart-item-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 7px; }
+    .cart-date-field label { font-size: .68rem; font-weight: 600; color: var(--text-3); display: block; margin-bottom: 2px; }
+    .cart-date-field input[type=date] {
+      width: 100%; font-family: var(--font); font-size: .76rem;
+      padding: 6px 8px; border: 1.5px solid var(--border); border-radius: 8px;
+      background: var(--bg); color: var(--text-1); outline: none; cursor: pointer;
+    }
+    .cart-date-field input[type=date]:focus { border-color: var(--brand); }
+    .cart-item-remove {
+      background: none; border: none; cursor: pointer; padding: 4px;
+      color: var(--text-3); border-radius: 6px; transition: all .15s; align-self: flex-start;
+    }
+    .cart-item-remove:hover { color: #ef4444; background: #fee2e2; }
+
+    .cart-ft {
+      border-top: 1.5px solid var(--border); padding: 16px 20px;
+      flex-shrink: 0; background: #fff;
+    }
+    .cart-sum { margin-bottom: 14px; }
+    .cart-sum-row { display: flex; justify-content: space-between; font-size: .84rem; padding: 3px 0; color: var(--text-2); }
+    .cart-sum-total { display: flex; justify-content: space-between; font-size: 1.05rem; font-weight: 700; color: var(--text-1); padding-top: 9px; margin-top: 5px; border-top: 1.5px solid var(--border); }
+    .cart-sum-total span:last-child { color: var(--brand); }
+    .cart-checkout-btn { width: 100%; padding: 14px; font-size: .95rem; border-radius: 14px; }
+    .cart-clear { display: block; text-align: center; font-size: .76rem; color: var(--text-3); margin-top: 10px; cursor: pointer; background: none; border: none; font-family: var(--font); }
+    .cart-clear:hover { color: #ef4444; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="logo" id="navLogo">Robe<span>.</span></a>
+  <div class="nav-end" id="navEnd" style="display:flex;align-items:center;gap:10px">
+    <button class="cart-icon-btn" onclick="openCart()" title="ตะกร้าสินค้า" id="navCartBtn">
+      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.99 1.61h9.72a2 2 0 001.99-1.81L23 6H6"/></svg>
+      <span class="cart-cnt" id="cartCnt">0</span>
+    </button>
+    <!-- user menu rendered by JS -->
+    <div id="navUserArea"></div>
+  </div>
+</nav>
+
+<!-- CART OVERLAY + DRAWER -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<aside class="cart-drawer" id="cartDrawer">
+  <div class="cart-hd">
+    <div class="cart-hd-title">
+      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.99 1.61h9.72a2 2 0 001.99-1.81L23 6H6"/></svg>
+      ตะกร้าสินค้า
+      <span class="cart-hd-badge" id="cartHdBadge">0 รายการ</span>
+    </div>
+    <button class="cart-close-btn" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-ft" id="cartFt" style="display:none">
+    <div class="cart-sum" id="cartSum"></div>
+    <button class="btn btn-primary cart-checkout-btn" onclick="cartCheckout()">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      ดำเนินการจอง
+    </button>
+    <button class="cart-clear" onclick="cartClear()">ล้างตะกร้า</button>
+  </div>
+</aside>
+
+<!-- HERO SLIDER -->
+<section class="slider-wrap" id="heroSlider">
+
+  <!-- slides rendered by JS -->
+
+  <!-- ARROWS -->
+  <button class="slider-arrow prev" onclick="slideMove(-1)">&#8249;</button>
+  <button class="slider-arrow next" onclick="slideMove(1)">&#8250;</button>
+
+  <!-- DOTS -->
+  <div class="slider-dots" id="sliderDots"></div>
+
+  <!-- COUNT -->
+  <div class="slide-count" id="slideCount"></div>
+
+</section>
+
+<!-- PRODUCTS -->
+<div class="wrap" id="products">
+  <div class="filter-row">
+    <div class="chips" id="chips">
+      <button class="chip on" data-f="all">ทั้งหมด</button>
+    </div>
+    <div class="search-box">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="q" placeholder="ค้นหาชุด…"/>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <h2>ชุดเช่าทั้งหมด</h2>
+    <span class="cnt" id="cnt"></span>
+
+    <div class="sort-wrap">
+      <button class="sort-btn" id="sortBtn" onclick="toggleSortPanel(event)">
+        <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/>
+          <line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/>
+        </svg>
+        <span id="sortLabel">เรียงตาม</span>
+        <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+
+      <div class="sort-panel" id="sortPanel">
+
+        <!-- เรียงโดย -->
+        <div class="sp-section">
+          <div class="sp-label">เรียงโดย</div>
+          <div class="sp-radios" id="sortRadios">
+            <div class="sp-radio on" data-sort="default" onclick="setSort('default',this)">
+              <span class="radio-dot"></span>ค่าเริ่มต้น
+            </div>
+            <div class="sp-radio" data-sort="price_asc" onclick="setSort('price_asc',this)">
+              <span class="radio-dot"></span>ราคาต่ำสุด
+            </div>
+            <div class="sp-radio" data-sort="price_desc" onclick="setSort('price_desc',this)">
+              <span class="radio-dot"></span>ราคาสูงสุด
+            </div>
+            <div class="sp-radio" data-sort="available" onclick="setSort('available',this)">
+              <span class="radio-dot"></span>ชุดที่ว่าง
+            </div>
+            <div class="sp-radio" data-sort="popular" onclick="setSort('popular',this)">
+              <span class="radio-dot"></span>ยอดนิยม
+            </div>
+          </div>
+        </div>
+
+        <!-- สี -->
+        <div class="sp-section">
+          <div class="sp-label">กรองตามสี</div>
+          <div class="sp-colors" id="spColors">
+            <!-- populated by JS -->
+          </div>
+        </div>
+
+        <!-- เพศ -->
+        <div class="sp-section">
+          <div class="sp-label">เพศ</div>
+          <div class="sp-gender">
+            <button class="sp-pill on" data-g="all"     onclick="setGender('all',this)">ทั้งหมด</button>
+            <button class="sp-pill"    data-g="female"  onclick="setGender('female',this)">หญิง</button>
+            <button class="sp-pill"    data-g="male"    onclick="setGender('male',this)">ชาย</button>
+            <button class="sp-pill"    data-g="unisex"  onclick="setGender('unisex',this)">ยูนิเซ็กส์</button>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="sp-footer">
+          <span class="sp-active-count" id="spActiveCount"></span>
+          <button class="sp-reset" onclick="resetSort()">รีเซ็ตทั้งหมด</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- MOBILE NAV -->
+<nav class="mob-nav">
+  <ul>
+    <li><a href="index.html" class="on">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>หน้าแรก</a></li>
+    <li><a href="#">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>ค้นหา</a></li>
+    <li><a href="my-bookings.html">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>การจอง</a></li>
+    <li><a href="#" id="mobAccountLink" onclick="mobAccountClick(event)">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span id="mobAccountLabel">บัญชีฉัน</span></a></li>
+  </ul>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STATUS = {
+  available:   { lbl:'ว่าง',        cls:'b-ok',  canBook: true },
+  booked:      { lbl:'ถูกจองแล้ว', cls:'b-bk',  canBook: false },
+  renting:     { lbl:'กำลังเช่า',  cls:'b-rn',  canBook: false },
+  washing:     { lbl:'รอซัก',      cls:'b-ws',  canBook: false },
+  unavailable: { lbl:'ไม่พร้อม',   cls:'b-na',  canBook: false }
+};
+
+// ── Session / Nav ─────────────────────────────────────────────────────────────
+const Session = {
+  load() { try { return JSON.parse(localStorage.getItem('dr_user')); } catch { return null; } },
+  clear() { localStorage.removeItem('dr_user'); localStorage.removeItem('dr_token'); }
+};
+
+function adminHomeUrl(u) {
+  if (u?.role === 'admin' || u?.role === 'superadmin') {
+    try {
+      const admins = JSON.parse(localStorage.getItem('dr_admins') || '[]');
+      const fresh = admins.find(a => String(a.id) === String(u.id) || a.email === u.email);
+      if (fresh) u = { ...u, ...fresh };
+    } catch {}
+  }
+  if (u?.role === 'superadmin') return 'superadmin.html';
+  const urls = {
+    dashboard: 'dashboard.html',
+    dresses: 'dresses.html',
+    orders: 'orders.html',
+    banners: 'banners.html',
+    qrcode: 'superadmin.html#qrcode',
+    reports: 'superadmin.html#reports',
+    queue: 'superadmin.html#queue',
+    invoice: 'superadmin.html#invoice',
+    coupons: 'superadmin.html#coupons',
+    settings: 'superadmin.html#settings'
+  };
+  const order = ['dashboard', 'dresses', 'orders', 'banners', 'queue', 'invoice', 'qrcode', 'coupons', 'reports', 'settings'];
+  const perms = Array.isArray(u?.permissions) ? u.permissions : [];
+  const first = order.find(p => perms.includes('*') || perms.includes(p));
+  return first ? urls[first] : '#';
+}
+
+function renderNav() {
+  const u = Session.load();
+  const navEnd = document.getElementById('navUserArea');
+  const mobLabel = document.getElementById('mobAccountLabel');
+
+  // Show/hide role-based nav links
+  const liAdmin = document.getElementById('li-admin');
+  const liSuperadmin = document.getElementById('li-superadmin');
+  if (liAdmin) liAdmin.style.display = (u && u.role === 'admin') ? '' : 'none';
+  if (liSuperadmin) liSuperadmin.style.display = (u && u.role === 'superadmin') ? '' : 'none';
+
+  if (u) {
+    const initials = (u.name || u.email || '?').charAt(0).toUpperCase();
+    const isStaff = u.role === 'admin' || u.role === 'superadmin';
+    const accountHref = isStaff ? adminHomeUrl(u) : 'my-bookings.html';
+    const accountLabel = isStaff ? 'การตั้งค่าร้าน' : 'การตั้งค่า ข้อมูลส่วนตัว';
+    navEnd.innerHTML = `
+      <div class="user-menu" id="userMenu">
+        <button class="user-btn" onclick="toggleUserMenu(event)">
+          <div class="user-avatar">${initials}</div>
+          <span class="user-name">${u.name || u.email}</span>
+          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="user-dropdown" id="userDropdown">
+          <a href="${accountHref}">
+            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            ${accountLabel}
+          </a>
+          <div class="sep"></div>
+          <button class="logout" onclick="doLogout()">
+            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            ออกจากระบบ
+          </button>
+        </div>
+      </div>`;
+    if (mobLabel) mobLabel.textContent = u.name ? u.name.split(' ')[0] : 'บัญชีฉัน';
+  } else {
+    navEnd.innerHTML = `
+      <a href="auth.html?next=${encodeURIComponent(location.pathname)}" class="btn btn-ghost btn-sm">เข้าสู่ระบบ</a>
+      <a href="auth.html?mode=register&next=${encodeURIComponent(location.pathname)}" class="btn btn-primary btn-sm">สมัครสมาชิก</a>`;
+    if (mobLabel) mobLabel.textContent = 'บัญชีฉัน';
+  }
+}
+
+function toggleUserMenu(e) {
+  e.stopPropagation();
+  document.getElementById('userDropdown')?.classList.toggle('open');
+}
+
+document.addEventListener('click', () => {
+  document.getElementById('userDropdown')?.classList.remove('open');
+});
+
+function doLogout() {
+  Session.clear();
+  renderNav();
+  toast('ออกจากระบบแล้ว');
+}
+
+function mobAccountClick(e) {
+  const u = Session.load();
+  if (!u) { e.preventDefault(); location.href = 'auth.html'; }
+  // if logged in, let it navigate to profile page (href="#" for now)
+}
+
+renderNav();
+
+(function loadNavLogo() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('robe_logo') || 'null'); } catch { saved = localStorage.getItem('robe_logo'); }
+  if (!saved) return;
+  const a = document.getElementById('navLogo');
+  if (!a) return;
+  a.textContent = '';
+  const img = document.createElement('img');
+  img.src = saved;
+  img.alt = 'โลโก้ร้าน';
+  a.appendChild(img);
+})();
+
+// ── Dress data: read from localStorage (admin) first, fall back to defaults ───
+const CAT_BG = {
+  evening:    'linear-gradient(135deg,#fce7f3,#f5d0fe)',
+  cocktail:   'linear-gradient(135deg,#fce7f3,#fed7e2)',
+  traditional:'linear-gradient(135deg,#fef9c3,#fef3c7)',
+  graduation: 'linear-gradient(135deg,#e5e7eb,#f3f4f6)',
+  casual:     'linear-gradient(135deg,#fef3c7,#fde68a)'
+};
+const CAT_ICO = { evening:'👗', cocktail:'🌸', traditional:'🏵️', graduation:'🎓', casual:'🌿' };
+const PASTEL_BG = [
+  'linear-gradient(135deg,#e0f2fe,#bae6fd)',
+  'linear-gradient(135deg,#fae8ff,#e9d5ff)',
+  'linear-gradient(135deg,#dcfce7,#bbf7d0)',
+  'linear-gradient(135deg,#fff7ed,#fed7aa)'
+];
+
+const DEFAULT_DRESSES = [
+  { id:'D-0001', name:'ชุดราตรีแขนกุดผ้าซาติน',    cat:'evening',    price:890,  deposit:2000, sizes:['S','M','L'],      colors:['#1e1b4b','#c026d3','#be123c'], status:'available',   images:[], mainIdx:0 },
+  { id:'D-0002', name:'ชุดค็อกเทลแขนสั้นลายดอก',   cat:'cocktail',   price:650,  deposit:1500, sizes:['XS','S','M'],     colors:['#fbcfe8','#fda4af'],            status:'booked',      images:[], mainIdx:0 },
+  { id:'D-0003', name:'ชุดไทยจิตรลดา ผ้าไหม',      cat:'traditional',price:1200, deposit:3000, sizes:['S','M','L','XL'], colors:['#fbbf24','#f59e0b','#d97706'],  status:'renting',     images:[], mainIdx:0 },
+  { id:'D-0004', name:'ชุดรับปริญญาสีดำพรีเมียม',  cat:'graduation', price:750,  deposit:1800, sizes:['S','M','L'],      colors:['#1f2937','#374151'],            status:'available',   images:[], mainIdx:0 },
+  { id:'D-0005', name:'ชุดราตรีคอวีเปิดหลัง',      cat:'evening',    price:1050, deposit:2500, sizes:['S','M'],          colors:['#0f172a','#1e3a5f'],            status:'washing',     images:[], mainIdx:0 },
+  { id:'D-0006', name:'ชุดค็อกเทลสีพาสเทลเกาหลี', cat:'cocktail',   price:580,  deposit:1200, sizes:['XS','S','M','L'], colors:['#bfdbfe','#e0e7ff','#ddd6fe'],  status:'available',   images:[], mainIdx:0 },
+  { id:'D-0007', name:'ชุดลำลองผ้าลินินพรีเมียม',  cat:'casual',     price:390,  deposit:800,  sizes:['S','M','L','XL'], colors:['#d4b896','#c9a87c'],            status:'unavailable', images:[], mainIdx:0 },
+  { id:'D-0008', name:'ชุดราตรีระบายชั้นผ้าชีฟอง', cat:'evening',   price:980,  deposit:2200, sizes:['S','M','L'],      colors:['#fbcfe8','#f9a8d4','#f472b6'],  status:'available',   images:[], mainIdx:0 }
+];
+
+function loadDresses() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('robe_dresses') || 'null');
+    if (Array.isArray(saved) && saved.length > 0) return saved;
+  } catch {}
+  return DEFAULT_DRESSES;
+}
+
+let DRESSES = loadDresses();
+
+// Live sync when admin updates dresses or categories in another tab
+window.addEventListener('storage', e => {
+  if (e.key === 'robe_dresses') {
+    DRESSES = loadDresses();
+    buildCategoryChips();
+    render();
+  }
+  if (e.key === 'robe_categories') {
+    buildCategoryChips();
+  }
+});
+
+function Badge(status) {
+  const s = STATUS[status] || STATUS.unavailable;
+  return `<span class="badge ${s.cls}"><span class="dot"></span>${s.lbl}</span>`;
+}
+
+function imageSrc(img) {
+  if (!img) return null;
+  if (typeof img === 'string') return img;
+  return img.src || img.imageUrl || img.url || img.dataUrl || null;
+}
+
+function getCoverSrc(d) {
+  const imgs = d.images || [];
+  const idx = d.mainIdx ?? d.mainImageIdx ?? 0;
+  return imgs.length > 0 ? imageSrc(imgs[idx]) || imageSrc(imgs[0]) : null;
+}
+
+function getSizes(d) {
+  if (Array.isArray(d.sizes)) return d.sizes;
+  return (d.sizes || '').split(',').map(s => s.trim()).filter(Boolean);
+}
+
+function Card(d) {
+  const s       = STATUS[d.status] || STATUS.unavailable;
+  const catKey  = d.cat || d.category;
+  const bg      = d.bg  || CAT_BG[catKey]  || PASTEL_BG[Math.abs(String(d.id).charCodeAt(2)||0) % PASTEL_BG.length];
+  const ico     = d.ico || CAT_ICO[catKey] || '👗';
+  const sizes   = getSizes(d);
+  const hasCover = getCoverSrc(d);
+
+  // Color swatches (legacy data only — admin-added dresses won't have colors)
+  const colors = d.colors || [];
+  const sw = colors.map((c,i) => `<span class="swatch${i===0?' on':''}" style="background:${c}"></span>`).join('');
+
+  // Price display with discount
+  const hasDiscount = d.discount > 0 && d.discount < d.price;
+  const discAmt   = d.discountValue != null ? d.discountValue : (d.price - d.discount);
+  const discBadge = hasDiscount
+    ? (d.discountType === 'percent' ? `ลด ${d.discountValue}%` : `ลด ฿${Number(discAmt).toLocaleString()}`)
+    : '';
+  const priceHtml = hasDiscount
+    ? `<span class="price" style="color:var(--brand)">฿${Number(d.discount).toLocaleString()}</span>
+       <span class="price-unit">/ วัน</span>
+       <span style="font-size:.72rem;text-decoration:line-through;color:var(--text-3);margin-left:2px">฿${Number(d.price).toLocaleString()}</span>
+       <span style="font-size:.65rem;background:var(--brand-light);color:var(--brand);padding:1px 6px;border-radius:20px;font-weight:700;margin-left:4px">${discBadge}</span>`
+    : `<span class="price">฿${Number(d.price).toLocaleString()}</span><span class="price-unit">/ วัน</span>`;
+
+  return `
+  <article class="card" data-id="${d.id}" onclick="incView('${d.id}');location.href='dress-detail.html?id=${d.id}'">
+    <div class="card-img">
+      ${hasCover
+        ? `<img data-card-cover="${d.id}" alt="${d.name}">`
+        : `<div class="mock" style="background:${bg}">${ico}</div>`}
+      <div class="badge-pos">${Badge(d.status)}</div>
+      ${(d.images||[]).length > 1 ? `<div style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.5);color:#fff;font-size:.65rem;font-weight:600;padding:2px 7px;border-radius:20px;backdrop-filter:blur(4px)">📷 ${d.images.length}</div>` : ''}
+      <button class="wish" onclick="wish(event,'${d.id}')" title="บันทึก">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+      </button>
+    </div>
+    <div class="card-body">
+      <div class="card-name">${d.name}</div>
+      ${sizes.length ? `<div class="card-meta">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10H7M21 6H3M21 14H3M21 18H7"/></svg>
+        ไซซ์ ${sizes.join(', ')}
+      </div>` : ''}
+      ${sw ? `<div class="swatches">${sw}</div>` : ''}
+      <div class="price-row">
+        ${priceHtml}
+        <span class="deposit">มัดจำ ฿${Number(d.deposit).toLocaleString()}</span>
+      </div>
+    </div>
+    <div class="card-foot">
+      <a href="dress-detail.html?id=${d.id}" class="btn btn-secondary btn-sm" onclick="event.stopPropagation()">รายละเอียด</a>
+      ${s.canBook
+        ? `<button class="btn btn-primary btn-sm" style="gap:5px" onclick="event.stopPropagation();addToCartById('${d.id}')">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.99 1.61h9.72a2 2 0 001.99-1.81L23 6H6"/></svg>
+            เพิ่มในตะกร้า
+          </button>`
+        : `<button class="btn btn-secondary btn-sm" disabled onclick="event.stopPropagation()">${s.lbl}</button>`}
+    </div>
+  </article>`;
+}
+
+// Build category chips from admin-saved categories (or derive from dress data)
+function buildCategoryChips() {
+  const cats = (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('robe_categories') || 'null');
+      if (Array.isArray(saved) && saved.length) return saved;
+    } catch {}
+    // Derive from current dresses
+    const ids = [...new Set(DRESSES.map(d => d.cat).filter(Boolean))];
+    const labels = { evening:'ชุดราตรี', cocktail:'ชุดค็อกเทล', traditional:'ชุดไทย', graduation:'ชุดรับปริญญา', casual:'ชุดลำลอง' };
+    return ids.map(id => ({ id, label: labels[id] || id }));
+  })();
+
+  const chips = document.getElementById('chips');
+  const extra = cats.map(c => `<button class="chip" data-f="${c.id}">${c.label}</button>`).join('');
+  chips.innerHTML = `<button class="chip on" data-f="all">ทั้งหมด</button>${extra}`;
+}
+
+let filter = 'all', query = '';
+
+// ── Sort / Filter state ────────────────────────────────────────────────────────
+let sortBy       = 'default';   // 'default' | 'price_asc' | 'price_desc' | 'available' | 'popular'
+let filterGender = 'all';       // 'all' | 'female' | 'male' | 'unisex'
+let filterColors = new Set();   // hex strings
+
+// Track dress view counts for "popular" sort
+function getViews() {
+  try { return JSON.parse(localStorage.getItem('robe_views') || '{}'); } catch { return {}; }
+}
+function incView(id) {
+  const v = getViews(); v[id] = (v[id] || 0) + 1;
+  try { localStorage.setItem('robe_views', JSON.stringify(v)); } catch {}
+}
+
+// ── Effective price (after discount) ─────────────────────────────────────────
+function effectivePrice(d) {
+  return (d.discount > 0 && d.discount < d.price) ? d.discount : d.price;
+}
+
+// ── Build color swatches in panel from all dress data ─────────────────────────
+function buildColorSwatches() {
+  const allColors = new Set();
+  DRESSES.forEach(d => (d.colors || []).forEach(c => allColors.add(c)));
+  const el = document.getElementById('spColors');
+  if (!el) return;
+  if (allColors.size === 0) {
+    el.closest('.sp-section').style.display = 'none';
+    return;
+  }
+  el.innerHTML = [...allColors].map(c => `
+    <div class="sp-color-swatch${filterColors.has(c)?' on':''}"
+         style="background:${c}"
+         title="${c}"
+         onclick="toggleColor('${c}',this)"></div>`).join('');
+}
+
+// ── Sort panel toggle ─────────────────────────────────────────────────────────
+function toggleSortPanel(e) {
+  e.stopPropagation();
+  const btn   = document.getElementById('sortBtn');
+  const panel = document.getElementById('sortPanel');
+  const open  = panel.classList.toggle('open');
+  btn.classList.toggle('open', open);
+  if (open) buildColorSwatches();
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.sort-wrap')) {
+    document.getElementById('sortPanel')?.classList.remove('open');
+    document.getElementById('sortBtn')?.classList.remove('open');
+  }
+});
+
+// ── Sort selection ────────────────────────────────────────────────────────────
+const SORT_LABELS = {
+  default:    'เรียงตาม',
+  price_asc:  'ราคาต่ำสุด',
+  price_desc: 'ราคาสูงสุด',
+  available:  'ชุดที่ว่าง',
+  popular:    'ยอดนิยม'
+};
+
+function setSort(val, el) {
+  sortBy = val;
+  document.querySelectorAll('#sortRadios .sp-radio').forEach(r => r.classList.toggle('on', r.dataset.sort === val));
+  updateSortBtn();
+  render();
+}
+
+function setGender(val, el) {
+  filterGender = val;
+  document.querySelectorAll('.sp-gender .sp-pill').forEach(p => p.classList.toggle('on', p.dataset.g === val));
+  updateSortBtn();
+  render();
+}
+
+function toggleColor(hex, el) {
+  if (filterColors.has(hex)) filterColors.delete(hex);
+  else filterColors.add(hex);
+  el.classList.toggle('on', filterColors.has(hex));
+  updateSortBtn();
+  render();
+}
+
+function updateSortBtn() {
+  const btn   = document.getElementById('sortBtn');
+  const label = document.getElementById('sortLabel');
+  const count = document.getElementById('spActiveCount');
+  const isFiltered = sortBy !== 'default' || filterGender !== 'all' || filterColors.size > 0;
+
+  label.textContent = sortBy !== 'default' ? SORT_LABELS[sortBy] : 'เรียงตาม';
+  btn.classList.toggle('active', isFiltered);
+
+  const parts = [];
+  if (sortBy !== 'default') parts.push(SORT_LABELS[sortBy]);
+  if (filterGender !== 'all') parts.push({ female:'หญิง', male:'ชาย', unisex:'ยูนิเซ็กส์' }[filterGender]);
+  if (filterColors.size) parts.push(`${filterColors.size} สี`);
+  count.textContent = parts.length ? `ใช้อยู่: ${parts.join(', ')}` : '';
+}
+
+function resetSort() {
+  sortBy = 'default'; filterGender = 'all'; filterColors.clear();
+  document.querySelectorAll('#sortRadios .sp-radio').forEach(r => r.classList.toggle('on', r.dataset.sort === 'default'));
+  document.querySelectorAll('.sp-gender .sp-pill').forEach(p => p.classList.toggle('on', p.dataset.g === 'all'));
+  buildColorSwatches();
+  updateSortBtn();
+  render();
+}
+
+// ── Main render ───────────────────────────────────────────────────────────────
+function render() {
+  const views = getViews();
+
+  let data = DRESSES.filter(d => {
+    if (d.status === 'hidden') return false;
+    if (filter !== 'all' && (d.cat || d.category) !== filter) return false;
+    if (!d.name.toLowerCase().includes(query.toLowerCase())) return false;
+    // gender filter — default to 'female' if no field (legacy dresses)
+    if (filterGender !== 'all') {
+      const g = d.gender || 'female';
+      if (g !== filterGender) return false;
+    }
+    // color filter
+    if (filterColors.size > 0) {
+      const dc = d.colors || [];
+      if (!dc.some(c => filterColors.has(c))) return false;
+    }
+    // available filter (sort mode, keep only available)
+    if (sortBy === 'available' && d.status !== 'available') return false;
+    return true;
+  });
+
+  // Sort
+  if (sortBy === 'price_asc')  data.sort((a,b) => effectivePrice(a) - effectivePrice(b));
+  if (sortBy === 'price_desc') data.sort((a,b) => effectivePrice(b) - effectivePrice(a));
+  if (sortBy === 'popular')    data.sort((a,b) => (views[b.id]||0) - (views[a.id]||0));
+
+  document.getElementById('cnt').textContent = `${data.length} ชุด`;
+  document.getElementById('grid').innerHTML = data.length
+    ? data.map(Card).join('')
+    : `<div class="empty"><div class="ico">🔍</div><h3>ไม่พบชุด</h3><p>ลองเปลี่ยนคำค้นหาหรือเลือกหมวดอื่น</p><button class="btn btn-primary btn-md" onclick="resetAll()">ดูชุดทั้งหมด</button></div>`;
+
+  // Set cover images via DOM — base64-safe
+  document.querySelectorAll('img[data-card-cover]').forEach(img => {
+    const id = img.dataset.cardCover;
+    const d  = DRESSES.find(x => String(x.id) === String(id));
+    if (!d) return;
+    const src = getCoverSrc(d);
+    if (src) img.src = src;
+  });
+}
+
+document.getElementById('chips').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on'); filter = c.dataset.f; render();
+});
+document.getElementById('q').addEventListener('input', e=>{ query=e.target.value; render(); });
+
+const wished = new Set();
+function wish(e,id) {
+  e.stopPropagation(); e.preventDefault();
+  if (wished.has(id)) { wished.delete(id); toast('ลบออกจากรายการโปรดแล้ว'); }
+  else { wished.add(id); toast('บันทึกในรายการโปรดแล้ว ♥'); }
+  const icon = e.currentTarget.querySelector('path');
+  icon.setAttribute('fill', wished.has(id)?'var(--brand)':'none');
+  e.currentTarget.style.color = wished.has(id)?'var(--brand)':'';
+}
+
+function reset() {
+  filter='all'; query='';
+  document.querySelectorAll('.chip').forEach((c,i)=>c.classList.toggle('on',i===0));
+  document.getElementById('q').value=''; render();
+}
+
+function resetAll() {
+  reset(); resetSort();
+}
+
+let tt;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(tt); tt = setTimeout(()=>el.classList.remove('on'), 2600);
+}
+
+buildCategoryChips();
+render();
+
+/* ── HERO SLIDER ── */
+// Default slides (shown when admin hasn't uploaded yet)
+const DEFAULT_SLIDES = [
+  {
+    bg: 'linear-gradient(135deg,#1e1b4b 0%,#4c1d95 50%,#be123c 100%)',
+    ico: '👗', tag: 'คอลเลกชันใหม่ 2025',
+    title: 'ชุดราตรีพรีเมียม\nสำหรับทุกโอกาสพิเศษ',
+    desc: 'เลือกชุดที่ใช่ เช็กคิวว่าง จองง่าย ส่งถึงบ้าน'
+  },
+  {
+    bg: 'linear-gradient(135deg,#0f172a 0%,#1e3a5f 40%,#0369a1 100%)',
+    ico: '✨', tag: 'ชุดราตรีไฮไลต์',
+    title: 'สวยทุกมุมมอง\nด้วยชุดคุณภาพระดับพรีเมียม',
+    desc: 'ผ้าคุณภาพดี ดูแลรักษาดี มีให้เลือกหลากหลายไซซ์'
+  },
+  {
+    bg: 'linear-gradient(135deg,#064e3b 0%,#065f46 40%,#d97706 100%)',
+    ico: '🏵️', tag: 'ชุดไทยสวยงาม',
+    title: 'ชุดไทยผ้าไหม\nความงามแบบไทย ๆ ที่ยั่งยืน',
+    desc: 'ชุดไทยหลากสไตล์ เหมาะสำหรับงานพิธี งานแต่งงาน'
+  }
+];
+
+// Load from localStorage (admin-uploaded banners override defaults)
+function getSlides() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('robe_banners') || '[]');
+    const active = saved.filter(b => b.active !== false);
+    return active.length > 0 ? active : DEFAULT_SLIDES;
+  } catch { return DEFAULT_SLIDES; }
+}
+
+let slides     = getSlides();
+let current    = 0;
+let autoTimer  = null;
+
+function buildSlider() {
+  const wrap = document.getElementById('heroSlider');
+  // remove old slides
+  wrap.querySelectorAll('.slide').forEach(el=>el.remove());
+
+  slides.forEach((s, i) => {
+    const slide = document.createElement('div');
+    slide.className = 'slide' + (i===0?' active':'');
+
+    // Build HTML without base64 src — set via DOM below to avoid innerHTML truncation
+    const imgPlaceholder = s.imageUrl
+      ? `<img class="slide-img" data-slide-img="${i}" alt="${(s.title||'').replace(/"/g,'&quot;')}"/>`
+      : `<div class="slide-placeholder" style="background:${s.bg||'#111'}">${s.ico||'👗'}</div>`;
+
+    slide.innerHTML = `
+      ${imgPlaceholder}
+      <div class="slide-overlay"></div>
+      <div class="slide-content">
+        ${s.tag?`<span class="slide-tag">${s.tag}</span>`:''}
+        <h2>${(s.title||'').replace(/\n/g,'<br/>')}</h2>
+        ${s.desc?`<p>${s.desc}</p>`:''}
+        <div class="slide-cta">
+          <a href="#products" class="btn btn-primary btn-lg">ดูชุดทั้งหมด</a>
+          <a href="#" class="btn" style="background:rgba(255,255,255,.18);backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,.3);font-size:.95rem;padding:13px 28px;border-radius:980px">วิธีการเช่า</a>
+        </div>
+      </div>`;
+
+    // Set src via DOM — safe for long base64 strings
+    if (s.imageUrl) {
+      const imgEl = slide.querySelector(`[data-slide-img="${i}"]`);
+      if (imgEl) imgEl.src = s.imageUrl;
+    }
+
+    // insert before arrows
+    wrap.querySelector('.slider-arrow.prev').before(slide);
+  });
+
+  buildDots();
+  updateCount();
+}
+
+function buildDots() {
+  const dots = document.getElementById('sliderDots');
+  dots.innerHTML = slides.map((_,i)=>
+    `<button class="dot-btn${i===0?' on':''}" onclick="goTo(${i})"></button>`
+  ).join('');
+}
+
+function updateCount() {
+  document.getElementById('slideCount').textContent = `${current+1} / ${slides.length}`;
+}
+
+function goTo(n) {
+  const all = document.querySelectorAll('.slide');
+  all[current].classList.remove('active');
+  document.querySelectorAll('.dot-btn')[current].classList.remove('on');
+  current = (n + slides.length) % slides.length;
+  all[current].classList.add('active');
+  document.querySelectorAll('.dot-btn')[current].classList.add('on');
+  updateCount();
+}
+
+function slideMove(dir) {
+  clearInterval(autoTimer);
+  goTo(current + dir);
+  startAuto();
+}
+
+function startAuto() {
+  clearInterval(autoTimer);
+  autoTimer = setInterval(()=>goTo(current+1), 5000);
+}
+
+// pause on hover
+document.getElementById('heroSlider').addEventListener('mouseenter', ()=>clearInterval(autoTimer));
+document.getElementById('heroSlider').addEventListener('mouseleave', startAuto);
+
+// swipe support (mobile)
+let touchX = 0;
+document.getElementById('heroSlider').addEventListener('touchstart', e=>{ touchX=e.touches[0].clientX; }, {passive:true});
+document.getElementById('heroSlider').addEventListener('touchend', e=>{
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx)>40) slideMove(dx<0?1:-1);
+}, {passive:true});
+
+buildSlider();
+startAuto();
+
+// reload slides when admin updates
+window.addEventListener('storage', e=>{
+  if (e.key==='robe_banners') { slides=getSlides(); current=0; buildSlider(); startAuto(); }
+  if (e.key==='robe_cart') updateCartBadge();
+});
+
+// ─────────────────────────── CART ────────────────────────────────────────────
+const Cart = {
+  get()       { try { return JSON.parse(localStorage.getItem('robe_cart') || '[]'); } catch { return []; } },
+  set(v)      { localStorage.setItem('robe_cart', JSON.stringify(v)); updateCartBadge(); },
+  add(item)   { const l=this.get(); if(l.find(c=>String(c.id)===String(item.id)))return false; l.push(item); this.set(l); return true; },
+  remove(id)  { this.set(this.get().filter(c=>String(c.id)!==String(id))); },
+  update(id,patch) { const l=this.get(); const i=l.findIndex(c=>String(c.id)===String(id)); if(i!==-1){Object.assign(l[i],patch);this.set(l);} },
+  count()     { return this.get().length; },
+  clear()     { this.set([]); }
+};
+
+function calcCartDays(item) {
+  if (!item.pickup || !item.retDate) return 0;
+  const start = new Date(item.pickup + 'T00:00:00');
+  const end = new Date(item.retDate + 'T00:00:00');
+  const diff = Math.round((end - start) / 86400000);
+  return diff > 0 ? diff : 0;
+}
+
+function activeBookings() {
+  try {
+    const activeStatuses = new Set([
+      'pending', 'pending_payment', 'pending_approval',
+      'confirmed', 'approved', 'received', 'renting'
+    ]);
+    return JSON.parse(localStorage.getItem('dr_bookings') || '[]')
+      .filter(b => activeStatuses.has(b.status || 'pending'));
+  } catch {
+    return [];
+  }
+}
+
+function isDressSizeBusy(dressId, size) {
+  if (!size) return false;
+  return activeBookings().some(b =>
+    String(b.dressId) === String(dressId) &&
+    String(b.size || b.selectedSize || '') === String(size)
+  );
+}
+
+function updateCartBadge() {
+  const cnt = Cart.count();
+  const badge = document.getElementById('cartCnt');
+  if (!badge) return;
+  badge.textContent = cnt;
+  badge.classList.toggle('has', cnt > 0);
+}
+
+function addToCartById(dressId) {
+  const dresses = JSON.parse(localStorage.getItem('robe_dresses') || '[]');
+  const d = dresses.find(x => String(x.id) === String(dressId));
+  if (!d) { toast('ไม่พบข้อมูลชุด'); return; }
+  const sizes = getSizes(d);
+  const size = sizes.find(s => !isDressSizeBusy(d.id, s)) || '';
+  if (sizes.length && !size) { toast('ไซซ์ของชุดนี้ไม่ว่าง'); return; }
+  const effectivePrice = (d.discount > 0 && d.discount < d.price) ? d.discount : d.price;
+  const added = Cart.add({
+    id:      d.id,
+    name:    d.name,
+    price:   effectivePrice,
+    deposit: d.deposit || 0,
+    image:   getCoverSrc(d),
+    color:   '',
+    size,
+    pickup:  '',
+    retDate: ''
+  });
+  if (added) {
+    toast('เพิ่มในตะกร้าแล้ว ✓');
+    updateCartBadge();
+    // Animate cart button
+    const btn = document.getElementById('navCartBtn');
+    if (btn) { btn.style.transform='scale(1.25)'; setTimeout(()=>btn.style.transform='',220); }
+  } else {
+    toast('ชุดนี้อยู่ในตะกร้าแล้ว');
+  }
+}
+
+function openCart() {
+  renderCartDrawer();
+  document.getElementById('cartOverlay').classList.add('open');
+  document.getElementById('cartDrawer').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCart() {
+  document.getElementById('cartOverlay').classList.remove('open');
+  document.getElementById('cartDrawer').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function renderCartDrawer() {
+  const items = Cart.get();
+  const body  = document.getElementById('cartBody');
+  const ft    = document.getElementById('cartFt');
+  const badge = document.getElementById('cartHdBadge');
+  if (!body) return;
+
+  badge.textContent = items.length + ' รายการ';
+
+  if (!items.length) {
+    body.innerHTML = `<div class="cart-empty">
+      <div class="ico">🛒</div>
+      <p>ตะกร้าของคุณว่างอยู่<br>เลือกชุดที่ถูกใจแล้วกดเพิ่มในตะกร้าได้เลย</p>
+    </div>`;
+    ft.style.display = 'none';
+    return;
+  }
+
+  ft.style.display = '';
+  body.innerHTML = '';
+  items.forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'cart-item';
+    row.dataset.id = it.id;
+
+    const imgWrap = document.createElement('div');
+    imgWrap.className = 'cart-item-img';
+    if (it.image) {
+      const img = document.createElement('img');
+      img.src = it.image;
+      img.alt = it.name;
+      imgWrap.appendChild(img);
+    } else {
+      imgWrap.textContent = '👗';
+    }
+
+    const today = new Date().toISOString().split('T')[0];
+    const days = calcCartDays(it);
+    const hasInvalidDates = it.pickup && it.retDate && !days;
+    const rentTotal = days * it.price;
+
+    const info = document.createElement('div');
+    info.className = 'cart-item-info';
+    info.innerHTML = `
+      <div class="cart-item-name">${it.name}</div>
+      <div class="cart-item-meta">
+        ฿${Number(it.price).toLocaleString()}/วัน · มัดจำ ฿${Number(it.deposit).toLocaleString()}
+        ${it.color ? ` · ${it.color}` : ''}${it.size ? ` · ${it.size}` : ''}
+      </div>
+      ${days ? `<div class="cart-item-price">฿${rentTotal.toLocaleString()} (${days} วัน)</div>` : `<div class="cart-item-price" style="color:${hasInvalidDates?'#dc2626':'var(--text-3)'};font-size:.76rem">${hasInvalidDates?'วันคืนต้องอยู่หลังวันรับ':'เลือกวันรับ-คืนเพื่อดูราคา'}</div>`}
+      <div class="cart-item-dates">
+        <div class="cart-date-field">
+          <label>วันรับชุด</label>
+          <input type="date" min="${today}" value="${it.pickup||''}" onchange="cartUpdateDate('${it.id}','pickup',this.value)">
+        </div>
+        <div class="cart-date-field">
+          <label>วันคืนชุด</label>
+          <input type="date" min="${it.pickup||today}" value="${it.retDate||''}" onchange="cartUpdateDate('${it.id}','retDate',this.value)">
+        </div>
+      </div>`;
+
+    const removeBtn = document.createElement('button');
+    removeBtn.className = 'cart-item-remove';
+    removeBtn.title = 'นำออกจากตะกร้า';
+    removeBtn.innerHTML = `<svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+    removeBtn.onclick = () => { Cart.remove(it.id); renderCartDrawer(); };
+
+    row.appendChild(imgWrap);
+    row.appendChild(info);
+    row.appendChild(removeBtn);
+    body.appendChild(row);
+  });
+
+  renderCartSummary(items);
+}
+
+function cartUpdateDate(id, field, val) {
+  const item = Cart.get().find(c => String(c.id) === String(id));
+  const patch = { [field]: val };
+  if (field === 'pickup' && item?.retDate && val && new Date(item.retDate) <= new Date(val)) {
+    patch.retDate = '';
+  }
+  Cart.update(id, patch);
+  if (field === 'pickup') {
+    renderCartDrawer();
+    return;
+  }
+  renderCartSummary(Cart.get());
+  // Re-render price label inline without full redraw
+  const row = document.querySelector(`.cart-item[data-id="${id}"]`);
+  if (!row) return;
+  const it = Cart.get().find(c => String(c.id) === String(id));
+  if (!it) return;
+  const days = calcCartDays(it);
+  const hasInvalidDates = it.pickup && it.retDate && !days;
+  const priceEl = row.querySelector('.cart-item-price');
+  if (priceEl) {
+    priceEl.style.color = days ? 'var(--brand)' : (hasInvalidDates ? '#dc2626' : 'var(--text-3)');
+    priceEl.style.fontSize = days ? '.84rem' : '.76rem';
+    priceEl.textContent = days
+      ? `฿${(days * it.price).toLocaleString()} (${days} วัน)`
+      : (hasInvalidDates ? 'วันคืนต้องอยู่หลังวันรับ' : 'เลือกวันรับ-คืนเพื่อดูราคา');
+  }
+}
+
+function renderCartSummary(items) {
+  const sum = document.getElementById('cartSum');
+  if (!sum) return;
+  let rent = 0, dep = 0;
+  items.forEach(it => {
+    const days = calcCartDays(it);
+    rent += days * it.price;
+    dep  += it.deposit;
+  });
+  const fmt = n => '฿' + Number(n).toLocaleString('th-TH', {minimumFractionDigits:0});
+  sum.innerHTML = `
+    <div class="cart-sum-row"><span>ค่าเช่าชุดรวม</span><span>${fmt(rent)}</span></div>
+    <div class="cart-sum-row"><span>เงินมัดจำรวม</span><span>${fmt(dep)}</span></div>
+    <div class="cart-sum-total"><span>รวมทั้งสิ้น</span><span>${fmt(rent+dep)}</span></div>`;
+}
+
+function cartCheckout() {
+  const items = Cart.get();
+  if (!items.length) return;
+  const allHaveDates = items.every(it => it.pickup && it.retDate);
+  if (!allHaveDates) {
+    toast('กรุณาเลือกวันรับ-คืนชุดให้ครบทุกรายการ');
+    return;
+  }
+  if (items.some(it => !calcCartDays(it))) {
+    toast('วันคืนชุดต้องอยู่หลังวันรับชุดทุกชุด');
+    return;
+  }
+  if (items.some(it => isDressSizeBusy(it.id, it.size))) {
+    toast('มีไซซ์บางรายการไม่ว่างแล้ว กรุณานำออกหรือเลือกชุดใหม่');
+    return;
+  }
+  const u = Session.load();
+  if (!u) {
+    localStorage.setItem('robe_cart_pending', JSON.stringify(items));
+    location.href = 'auth.html?next=' + encodeURIComponent('index.html?checkout=cart');
+  } else {
+    completeCartCheckout(items, u);
+  }
+}
+
+function completeCartCheckout(items, user) {
+  const existing = JSON.parse(localStorage.getItem('dr_bookings') || '[]');
+  const now = Date.now();
+  items.forEach((it, idx) => {
+    const days = calcCartDays(it);
+    existing.push({
+      id: 'BK-' + now + '-' + (idx + 1),
+      dressId: it.id,
+      dressName: it.name,
+      dressImage: it.image || null,
+      dressIco: '👗',
+      dressColor: 'linear-gradient(135deg,#fce7f3,#f5d0fe)',
+      size: it.size || '',
+      name: user?.name || '',
+      phone: user?.phone || '',
+      pickup: it.pickup,
+      returnD: it.retDate,
+      ret: it.retDate,
+      days,
+      price: Number(it.price || 0),
+      rent: days * Number(it.price || 0),
+      deposit: Number(it.deposit || 0),
+      total: days * Number(it.price || 0) + Number(it.deposit || 0),
+      status: 'pending_payment',
+      createdAt: new Date().toISOString()
+    });
+  });
+  localStorage.setItem('dr_bookings', JSON.stringify(existing));
+  localStorage.removeItem('robe_cart_pending');
+  Cart.clear();
+  closeCart();
+  location.href = 'my-bookings.html';
+}
+
+function cartClear() {
+  if (!confirm('ล้างตะกร้าทั้งหมด?')) return;
+  Cart.clear();
+  renderCartDrawer();
+  toast('ล้างตะกร้าแล้ว');
+}
+
+// Init badge on page load
+updateCartBadge();
+
+(function resumeCartCheckout() {
+  const params = new URLSearchParams(location.search);
+  if (params.get('checkout') !== 'cart') return;
+  const user = Session.load();
+  if (!user) return;
+  try {
+    const pending = JSON.parse(localStorage.getItem('robe_cart_pending') || '[]');
+    if (pending.length) completeCartCheckout(pending, user);
+  } catch {}
+})();
+</script>
+</body>
+</html>

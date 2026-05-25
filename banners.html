@@ -1,0 +1,465 @@
+﻿<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>จัดการ Banner/Slider — Robe Admin</title>
+  <script src="access.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#fff; --surface:#f5f5f7; --surface-hover:#ebebed;
+      --brand:#e69f9f; --brand-hover:#d98f8f; --brand-light:#fff1f2;
+      --text-1:#1d1d1f; --text-2:#6e6e73; --text-3:#aeaeb2;
+      --border:rgba(0,0,0,0.08); --border-2:rgba(0,0,0,0.14);
+      --sidebar:220px; --shadow:0 2px 16px rgba(0,0,0,0.06);
+      --r:16px; --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+    }
+    body { font-family:var(--font); background:var(--surface); color:var(--text-1); -webkit-font-smoothing:antialiased; display:flex; min-height:100vh; }
+
+    /* SIDEBAR */
+    .sidebar { width:var(--sidebar); flex-shrink:0; background:var(--bg); border-right:1px solid var(--border); display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:100; padding:20px 0; }
+    .sidebar-logo { padding:0 20px 20px; border-bottom:1px solid var(--border); margin-bottom:10px; }
+    .sidebar-logo a { font-size:1.2rem; font-weight:700; letter-spacing:-.02em; color:var(--text-1); text-decoration:none; }
+    .sidebar-logo a span { color:var(--brand); }
+    .sidebar-logo small { display:block; font-size:.7rem; color:var(--text-3); margin-top:1px; }
+    .nav-item { display:flex; align-items:center; gap:10px; padding:10px 20px; font-size:.875rem; font-weight:500; color:var(--text-2); text-decoration:none; border-radius:10px; margin:1px 8px; transition:all .18s; }
+    .nav-item:hover { background:var(--surface); color:var(--text-1); }
+    .nav-item.on { background:var(--brand-light); color:var(--brand); }
+    .nav-item svg { width:17px; height:17px; flex-shrink:0; }
+    .sidebar-section { font-size:.68rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--text-3); padding:12px 20px 5px; }
+    .sidebar-foot { margin-top:auto; padding:14px 20px; border-top:1px solid var(--border); }
+    .admin-info { display:flex; align-items:center; gap:9px; }
+    .admin-avatar { width:32px; height:32px; border-radius:50%; background:var(--brand-light); display:flex; align-items:center; justify-content:center; font-size:1rem; }
+    .admin-name { font-size:.82rem; font-weight:600; }
+    .admin-role { font-size:.7rem; color:var(--text-3); }
+
+    .main { margin-left:var(--sidebar); flex:1; display:flex; flex-direction:column; min-width:0; }
+    .topbar { height:56px; background:rgba(255,255,255,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 28px; position:sticky; top:0; z-index:50; }
+    .topbar h1 { font-size:1.05rem; font-weight:700; letter-spacing:-.02em; }
+    .topbar-right { display:flex; gap:10px; align-items:center; }
+
+    .btn { display:inline-flex; align-items:center; gap:6px; font-family:var(--font); font-weight:600; border:none; border-radius:980px; cursor:pointer; transition:all .2s; text-decoration:none; white-space:nowrap; }
+    .btn-md  { font-size:.875rem; padding:11px 22px; }
+    .btn-sm  { font-size:.8rem; padding:8px 16px; }
+    .btn-xs  { font-size:.73rem; padding:6px 12px; }
+    .btn-primary   { background:var(--brand); color:#fff; box-shadow:0 2px 8px rgba(230,159,159,.25); }
+    .btn-primary:hover { background:var(--brand-hover); }
+    .btn-secondary { background:var(--surface); color:var(--text-1); border:1px solid var(--border); }
+    .btn-secondary:hover { background:var(--surface-hover); }
+    .btn-danger    { background:#fee2e2; color:#dc2626; border:1px solid rgba(220,38,38,.2); }
+    .btn-danger:hover { background:#fecaca; }
+
+    .content { padding:28px; display:flex; flex-direction:column; gap:24px; max-width:960px; }
+
+    /* INFO BANNER */
+    .info-bar {
+      background:var(--brand-light); border:1.5px solid #fda4af; border-radius:14px;
+      padding:14px 18px; display:flex; align-items:flex-start; gap:10px;
+      font-size:.875rem; color:var(--text-1); line-height:1.5;
+    }
+    .info-bar .ico { font-size:1.1rem; flex-shrink:0; margin-top:1px; }
+
+    /* UPLOAD ZONE */
+    .upload-card { background:var(--bg); border-radius:var(--r); border:1px solid var(--border); box-shadow:var(--shadow); overflow:hidden; }
+    .upload-card-head { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px; }
+    .upload-card-head h2 { font-size:.95rem; font-weight:700; }
+    .upload-body { padding:22px; }
+
+    .upload-zone {
+      border:2px dashed var(--border-2); border-radius:18px; padding:40px 24px;
+      text-align:center; cursor:pointer; transition:all .22s; background:var(--surface);
+      position:relative;
+    }
+    .upload-zone:hover, .upload-zone.drag { border-color:var(--brand); background:var(--brand-light); }
+    .upload-zone input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; }
+    .upload-zone .ico { font-size:2.5rem; margin-bottom:10px; }
+    .upload-zone h3 { font-size:.95rem; font-weight:700; margin-bottom:6px; }
+    .upload-zone p  { font-size:.82rem; color:var(--text-2); }
+    .upload-zone em { color:var(--brand); font-style:normal; font-weight:600; }
+
+    /* META FIELDS */
+    .upload-meta { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; }
+    .field { display:flex; flex-direction:column; gap:5px; }
+    .field.span2 { grid-column:1/-1; }
+    .field label { font-size:.77rem; font-weight:600; color:var(--text-2); }
+    .field input, .field textarea {
+      font-family:var(--font); font-size:.875rem; padding:10px 13px;
+      border:1.5px solid var(--border); border-radius:12px; background:var(--bg);
+      color:var(--text-1); outline:none; transition:border-color .2s; resize:none;
+    }
+    .field input:focus, .field textarea:focus { border-color:var(--brand); }
+    .field input::placeholder, .field textarea::placeholder { color:var(--text-3); }
+
+    /* PREVIEW BEFORE ADD */
+    .preview-box {
+      display:none; border-radius:14px; overflow:hidden;
+      position:relative; aspect-ratio:16/7; background:var(--surface); margin-bottom:16px;
+    }
+    .preview-box img { width:100%; height:100%; object-fit:cover; }
+    .preview-box .remove-btn {
+      position:absolute; top:10px; right:10px;
+      background:rgba(0,0,0,.5); color:#fff; border:none; border-radius:50%;
+      width:28px; height:28px; cursor:pointer; font-size:.85rem;
+      display:flex; align-items:center; justify-content:center;
+    }
+
+    /* BANNER LIST */
+    .banner-list-card { background:var(--bg); border-radius:var(--r); border:1px solid var(--border); box-shadow:var(--shadow); overflow:hidden; }
+    .banner-list-head { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+    .banner-list-head h2 { font-size:.95rem; font-weight:700; }
+
+    .banner-item {
+      display:flex; gap:16px; align-items:center; padding:14px 18px;
+      border-bottom:1px solid var(--border); transition:background .18s;
+    }
+    .banner-item:last-child { border-bottom:none; }
+    .banner-item:hover { background:var(--surface); }
+
+    /* drag handle */
+    .drag-handle {
+      color:var(--text-3); cursor:grab; padding:4px; border-radius:6px;
+      font-size:1rem; flex-shrink:0; line-height:1;
+    }
+    .drag-handle:active { cursor:grabbing; }
+
+    .banner-thumb {
+      width:120px; height:72px; border-radius:10px; overflow:hidden;
+      flex-shrink:0; background:var(--surface);
+      display:flex; align-items:center; justify-content:center; font-size:2rem;
+    }
+    .banner-thumb img { width:100%; height:100%; object-fit:cover; }
+
+    .banner-info { flex:1; min-width:0; }
+    .banner-title { font-size:.88rem; font-weight:700; margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .banner-desc  { font-size:.76rem; color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .banner-meta  { font-size:.72rem; color:var(--text-3); margin-top:3px; }
+
+    .banner-actions { display:flex; gap:7px; align-items:center; flex-shrink:0; }
+
+    /* TOGGLE */
+    .toggle {
+      position:relative; width:38px; height:22px; cursor:pointer;
+    }
+    .toggle input { opacity:0; width:0; height:0; }
+    .toggle-track {
+      position:absolute; inset:0; border-radius:980px;
+      background:var(--border-2); transition:background .2s;
+    }
+    .toggle input:checked + .toggle-track { background:var(--brand); }
+    .toggle-thumb {
+      position:absolute; top:3px; left:3px;
+      width:16px; height:16px; border-radius:50%;
+      background:#fff; transition:transform .2s; box-shadow:0 1px 4px rgba(0,0,0,.2);
+    }
+    .toggle input:checked ~ .toggle-thumb { transform:translateX(16px); }
+
+    /* ORDER BADGE */
+    .order-badge {
+      width:24px; height:24px; border-radius:50%;
+      background:var(--surface); border:1.5px solid var(--border);
+      display:flex; align-items:center; justify-content:center;
+      font-size:.72rem; font-weight:700; color:var(--text-2);
+      flex-shrink:0;
+    }
+
+    /* EMPTY */
+    .empty { text-align:center; padding:48px; }
+    .empty .ico { font-size:2.5rem; margin-bottom:12px; }
+    .empty p { font-size:.88rem; color:var(--text-2); }
+
+    /* TOAST */
+    .toast {
+      position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(6px);
+      background:#1d1d1f; color:#fff; font-size:.84rem; font-weight:500;
+      padding:11px 20px; border-radius:980px; z-index:9999;
+      opacity:0; transition:all .28s; pointer-events:none; white-space:nowrap;
+      box-shadow:0 4px 24px rgba(0,0,0,.18);
+    }
+    .toast.on { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    @media (max-width:900px) { .sidebar { display:none; } .main { margin-left:0; } }
+    @media (max-width:600px) { .upload-meta { grid-template-columns:1fr; } .upload-meta .span2 { grid-column:1; } }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo"><a href="index.html">Robe<span>.</span></a><small>Admin Panel</small></div>
+  <span class="sidebar-section">หลัก</span>
+  <a href="dashboard.html" class="nav-item">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard
+  </a>
+  <a href="orders.html" class="nav-item">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>รายการจอง
+  </a>
+  <a href="superadmin.html#queue" class="nav-item">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>คิวเช่า
+  </a>
+  <span class="sidebar-section">จัดการ</span>
+  <a href="dresses.html" class="nav-item">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.57a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.57a2 2 0 00-1.34-2.23z"/></svg>จัดการชุด
+  </a>
+  <a href="banners.html" class="nav-item on">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Banner/Slider
+  </a>
+  <div class="sidebar-foot"><div class="admin-info"><div class="admin-avatar">👤</div><div><div class="admin-name">Admin</div><div class="admin-role">ผู้ดูแลระบบ</div></div></div></div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <h1>จัดการ Banner / Hero Slider</h1>
+    <div class="topbar-right">
+      <a href="index.html" target="_blank" class="btn btn-secondary btn-sm">ดูหน้าร้าน →</a>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- INFO -->
+    <div class="info-bar">
+      <span class="ico">💡</span>
+      <div>รูปภาพที่อัปโหลดจะแสดงเป็น <strong>Hero Slider</strong> บนหน้าแรกของร้าน รองรับ JPG, PNG ขนาดแนะนำ <strong>1920×800 px</strong> อัตราส่วน <strong>16:7</strong> รูปจะอัปเดตทันทีที่บันทึก สูงสุด <strong>6 รูป</strong></div>
+    </div>
+
+    <!-- UPLOAD FORM -->
+    <div class="upload-card">
+      <div class="upload-card-head">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2.2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>
+        <h2>อัปโหลดรูป Banner ใหม่</h2>
+      </div>
+      <div class="upload-body">
+
+        <!-- PREVIEW -->
+        <div class="preview-box" id="previewBox">
+          <img id="previewImg" src="" alt="preview"/>
+          <button class="remove-btn" onclick="clearPreview()">✕</button>
+        </div>
+
+        <!-- DROP ZONE -->
+        <div class="upload-zone" id="dropZone">
+          <input type="file" id="fileInput" accept="image/*" onchange="handleFile(this.files[0])"/>
+          <div class="ico">🖼️</div>
+          <h3>คลิกหรือลากรูปมาวางที่นี่</h3>
+          <p>รองรับ <em>JPG, PNG, WebP</em> — แนะนำขนาด <em>1920 × 800 px</em></p>
+        </div>
+
+        <!-- META -->
+        <div class="upload-meta">
+          <div class="field">
+            <label>แท็ก (เช่น "คอลเลกชันใหม่")</label>
+            <input type="text" id="mTag" placeholder="คอลเลกชัน 2025"/>
+          </div>
+          <div class="field">
+            <label>ลิงก์ปุ่ม (URL หรือ #products)</label>
+            <input type="text" id="mLink" placeholder="#products" value="#products"/>
+          </div>
+          <div class="field span2">
+            <label>หัวข้อหลัก</label>
+            <input type="text" id="mTitle" placeholder="ชุดสวยทุกโอกาส ไม่ต้องซื้อ แค่เช่า"/>
+          </div>
+          <div class="field span2">
+            <label>คำอธิบายใต้หัวข้อ</label>
+            <textarea id="mDesc" rows="2" placeholder="เลือกชุดที่ใช่ เช็กคิวว่าง จองง่าย ส่งถึงบ้าน"></textarea>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:16px">
+          <button class="btn btn-primary btn-md" onclick="addBanner()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            เพิ่ม Banner นี้
+          </button>
+          <button class="btn btn-secondary btn-md" onclick="clearForm()">ล้างฟอร์ม</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BANNER LIST -->
+    <div class="banner-list-card">
+      <div class="banner-list-head">
+        <h2>Banner ทั้งหมด <span id="cntBadge" style="font-size:.78rem;font-weight:400;color:var(--text-3)"></span></h2>
+        <button class="btn btn-danger btn-xs" onclick="clearAll()" id="clearAllBtn" style="display:none">ลบทั้งหมด</button>
+      </div>
+      <div id="bannerList"></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_KEY = 'robe_banners';
+let banners = [];
+let pendingFile = null; // base64 of the selected file
+
+/* LOAD */
+function load() {
+  try { banners = JSON.parse(localStorage.getItem(STORE_KEY)||'[]'); } catch { banners=[]; }
+  renderList();
+}
+
+/* SAVE → triggers storage event so index.html updates live */
+function save() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(banners));
+  renderList();
+}
+
+/* FILE INPUT — compress before storing to stay within localStorage 5MB limit */
+function handleFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    compressImage(ev.target.result, 1280, 0.82, compressed => {
+      pendingFile = compressed;
+      document.getElementById('previewImg').src = compressed;
+      document.getElementById('previewBox').style.display = 'block';
+      document.getElementById('dropZone').style.display = 'none';
+      if (!document.getElementById('mTitle').value)
+        document.getElementById('mTitle').value = file.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');
+      const kb = Math.round(compressed.length * 0.75 / 1024);
+      toast(`เลือกรูปแล้ว (${kb} KB) — กรอกข้อมูลแล้วกด "เพิ่ม Banner"`);
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+/* Compress image via Canvas — max width, quality 0-1 */
+function compressImage(dataUrl, maxW, quality, callback) {
+  const img = new Image();
+  img.onload = () => {
+    const scale  = Math.min(1, maxW / img.width);
+    const w = Math.round(img.width  * scale);
+    const h = Math.round(img.height * scale);
+    const canvas = document.createElement('canvas');
+    canvas.width  = w;
+    canvas.height = h;
+    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+    callback(canvas.toDataURL('image/jpeg', quality));
+  };
+  img.src = dataUrl;
+}
+
+function clearPreview() {
+  pendingFile = null;
+  document.getElementById('previewImg').src = '';
+  document.getElementById('previewBox').style.display = 'none';
+  document.getElementById('dropZone').style.display = 'block';
+  document.getElementById('fileInput').value = '';
+}
+
+function clearForm() {
+  clearPreview();
+  ['mTag','mTitle','mDesc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('mLink').value='#products';
+}
+
+/* ADD BANNER */
+function addBanner() {
+  if (!pendingFile) { toast('กรุณาเลือกรูปก่อน'); return; }
+  if (banners.length >= 6) { toast('สูงสุด 6 Banner เท่านั้น ลบบางรูปก่อน'); return; }
+  const title = document.getElementById('mTitle').value.trim();
+  if (!title) { toast('กรุณาใส่หัวข้อ Banner'); return; }
+
+  banners.push({
+    id: Date.now(),
+    imageUrl: pendingFile,
+    tag:   document.getElementById('mTag').value.trim(),
+    title,
+    desc:  document.getElementById('mDesc').value.trim(),
+    link:  document.getElementById('mLink').value.trim() || '#products',
+    active: true,
+    addedAt: new Date().toLocaleDateString('th-TH')
+  });
+  save();
+  clearForm();
+  toast('เพิ่ม Banner เรียบร้อย — หน้าแรกอัปเดตแล้ว ✓');
+}
+
+/* RENDER LIST */
+function renderList() {
+  const cnt = banners.length;
+  document.getElementById('cntBadge').textContent = cnt ? `(${cnt}/6)` : '';
+  document.getElementById('clearAllBtn').style.display = cnt ? 'inline-flex' : 'none';
+
+  if (!cnt) {
+    document.getElementById('bannerList').innerHTML = `
+      <div class="empty">
+        <div class="ico">🖼️</div>
+        <p>ยังไม่มี Banner — อัปโหลดรูปแรกได้เลย<br/>ถ้าไม่มีรูป หน้าแรกจะแสดง Banner ตัวอย่างให้</p>
+      </div>`;
+    return;
+  }
+
+  // Build HTML without base64 src in attributes
+  document.getElementById('bannerList').innerHTML = banners.map((b,i) => `
+  <div class="banner-item" id="bi-${b.id}">
+    <span class="drag-handle" title="ลำดับ">⠿</span>
+    <span class="order-badge">${i+1}</span>
+    <div class="banner-thumb">
+      ${b.imageUrl ? `<img data-bid="${b.id}" alt=""/>` : '<span>🖼️</span>'}
+    </div>
+    <div class="banner-info">
+      <div class="banner-title">${b.title}</div>
+      <div class="banner-desc">${b.desc||'— ไม่มีคำอธิบาย —'}</div>
+      <div class="banner-meta">แท็ก: ${b.tag||'ไม่มี'} · เพิ่มเมื่อ ${b.addedAt}</div>
+    </div>
+    <div class="banner-actions">
+      <button class="btn btn-secondary btn-xs" onclick="moveUp(${i})" ${i===0?'disabled':''} title="เลื่อนขึ้น">▲</button>
+      <button class="btn btn-secondary btn-xs" onclick="moveDown(${i})" ${i===banners.length-1?'disabled':''} title="เลื่อนลง">▼</button>
+      <label class="toggle" title="${b.active?'แสดงอยู่':'ซ่อนอยู่'}">
+        <input type="checkbox" ${b.active?'checked':''} onchange="toggleActive(${b.id}, this.checked)"/>
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+      <button class="btn btn-danger btn-xs" onclick="deleteBanner(${b.id})">ลบ</button>
+    </div>
+  </div>`).join('');
+
+  // Set thumbnail src via DOM — base64-safe
+  banners.forEach(b => {
+    if (!b.imageUrl) return;
+    const img = document.querySelector(`img[data-bid="${b.id}"]`);
+    if (img) img.src = b.imageUrl;
+  });
+}
+
+function moveUp(i) {
+  if (i===0) return;
+  [banners[i-1], banners[i]] = [banners[i], banners[i-1]]; save(); toast('เรียงลำดับแล้ว');
+}
+function moveDown(i) {
+  if (i>=banners.length-1) return;
+  [banners[i], banners[i+1]] = [banners[i+1], banners[i]]; save(); toast('เรียงลำดับแล้ว');
+}
+function toggleActive(id, val) {
+  const b = banners.find(x=>x.id===id); if(b) { b.active=val; save(); toast(val?'แสดง Banner แล้ว':'ซ่อน Banner แล้ว'); }
+}
+function deleteBanner(id) {
+  if (!confirm('ลบ Banner นี้?')) return;
+  banners = banners.filter(x=>x.id!==id); save(); toast('ลบ Banner แล้ว');
+}
+function clearAll() {
+  if (!confirm('ลบ Banner ทั้งหมด? หน้าแรกจะแสดง Banner ตัวอย่างแทน')) return;
+  banners=[]; save(); toast('ลบ Banner ทั้งหมดแล้ว');
+}
+
+/* DRAG & DROP on drop zone */
+const dz = document.getElementById('dropZone');
+dz.addEventListener('dragover', e=>{ e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', ()=>dz.classList.remove('drag'));
+dz.addEventListener('drop', e=>{ e.preventDefault(); dz.classList.remove('drag'); handleFile(e.dataTransfer.files[0]); });
+
+/* TOAST */
+let tt;
+function toast(msg) {
+  const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('on');
+  clearTimeout(tt); tt=setTimeout(()=>el.classList.remove('on'),2800);
+}
+
+load();
+</script>
+</body>
+</html>

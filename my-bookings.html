@@ -1,0 +1,418 @@
+﻿<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>การจองของฉัน — Robe</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#ffffff; --surface:#f5f5f7; --surface-hover:#ebebed;
+      --brand:#e69f9f; --brand-hover:#d98f8f; --brand-light:#fff1f2;
+      --text-1:#1d1d1f; --text-2:#6e6e73; --text-3:#aeaeb2;
+      --border:rgba(0,0,0,0.08); --border-2:rgba(0,0,0,0.14);
+      --s-ok:#10b981; --s-ok-bg:#d1fae5;
+      --s-bk:#d97706; --s-bk-bg:#fef3c7;
+      --s-rn:#2563eb; --s-rn-bg:#dbeafe;
+      --s-ws:#7c3aed; --s-ws-bg:#ede9fe;
+      --s-na:#9ca3af; --s-na-bg:#f3f4f6;
+      --shadow:0 2px 16px rgba(0,0,0,0.06);
+      --r:22px; --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+    }
+    html { scroll-behavior:smooth; }
+    body { font-family:var(--font); background:var(--surface); color:var(--text-1); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+
+    /* NAV */
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:900;
+      height:56px; background:rgba(255,255,255,.88);
+      backdrop-filter:saturate(180%) blur(20px); -webkit-backdrop-filter:saturate(180%) blur(20px);
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between; padding:0 28px;
+    }
+    .logo { font-size:1.2rem; font-weight:700; letter-spacing:-.02em; color:var(--text-1); text-decoration:none; display:inline-flex; align-items:center; min-height:32px; }
+    .logo img { height:32px; max-width:130px; object-fit:contain; display:block; }
+    .logo span { color:var(--brand); }
+    .nav-links { display:flex; gap:24px; list-style:none; }
+    .nav-links a { font-size:.875rem; font-weight:500; color:var(--text-2); text-decoration:none; transition:color .2s; }
+    .nav-links a:hover { color:var(--text-1); }
+    .nav-links a.on { color:var(--brand); }
+    .nav-end { display:flex; gap:10px; }
+
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:5px;
+      font-family:var(--font); font-weight:600; border:none; border-radius:980px;
+      cursor:pointer; transition:all .2s; text-decoration:none; white-space:nowrap;
+    }
+    .btn-sm  { font-size:.8rem; padding:8px 16px; }
+    .btn-xs  { font-size:.73rem; padding:6px 12px; }
+    .btn-primary { background:var(--brand); color:#fff; box-shadow:0 2px 8px rgba(230,159,159,.25); }
+    .btn-primary:hover { background:var(--brand-hover); }
+    .btn-secondary { background:var(--surface); color:var(--text-1); border:1px solid var(--border); }
+    .btn-secondary:hover { background:var(--surface-hover); }
+    .btn-ghost { background:transparent; color:var(--text-2); }
+    .btn-ghost:hover { color:var(--text-1); background:var(--surface); }
+
+    /* BADGE */
+    .badge { display:inline-flex; align-items:center; gap:5px; font-size:.73rem; font-weight:600; padding:4px 10px; border-radius:980px; }
+    .badge .dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+    .b-ok { color:var(--s-ok); background:var(--s-ok-bg); } .b-ok .dot { background:var(--s-ok); }
+    .b-bk { color:var(--s-bk); background:var(--s-bk-bg); } .b-bk .dot { background:var(--s-bk); }
+    .b-rn { color:var(--s-rn); background:var(--s-rn-bg); } .b-rn .dot { background:var(--s-rn); }
+    .b-ws { color:var(--s-ws); background:var(--s-ws-bg); } .b-ws .dot { background:var(--s-ws); }
+    .b-na { color:var(--s-na); background:var(--s-na-bg); } .b-na .dot { background:var(--s-na); }
+
+    /* Booking-specific status */
+    .b-pending { color:#b45309; background:#fef3c7; }
+    .b-confirmed { color:var(--s-ok); background:var(--s-ok-bg); }
+    .b-received { color:var(--s-rn); background:var(--s-rn-bg); }
+    .b-returned { color:#374151; background:#f3f4f6; }
+    .b-cancelled { color:#dc2626; background:#fee2e2; }
+
+    /* LAYOUT */
+    .page { max-width:760px; margin:0 auto; padding:80px 24px 80px; }
+
+    .page-head { margin-bottom:24px; }
+    .page-head h1 { font-size:1.75rem; font-weight:700; letter-spacing:-.03em; margin-bottom:6px; }
+    .page-head p { font-size:.9rem; color:var(--text-2); }
+
+    /* TABS */
+    .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:20px; }
+    .tab {
+      font-family:var(--font); font-size:.82rem; font-weight:500;
+      padding:8px 16px; border-radius:980px; border:none; background:var(--bg);
+      color:var(--text-2); cursor:pointer; transition:all .18s;
+      border:1.5px solid var(--border);
+    }
+    .tab:hover { border-color:var(--border-2); color:var(--text-1); }
+    .tab.on { background:var(--text-1); border-color:var(--text-1); color:#fff; }
+
+    /* BOOKING CARD */
+    .booking-list { display:flex; flex-direction:column; gap:14px; }
+
+    .bcard {
+      background:var(--bg); border-radius:var(--r); border:1px solid var(--border);
+      box-shadow:var(--shadow); overflow:hidden;
+      transition:box-shadow .25s, transform .25s;
+    }
+    .bcard:hover { box-shadow:0 6px 28px rgba(0,0,0,.09); transform:translateY(-1px); }
+
+    .bcard-top {
+      display:flex; gap:14px; padding:16px; align-items:flex-start;
+    }
+
+    .bcard-thumb {
+      width:72px; height:96px; border-radius:12px; overflow:hidden;
+      background:var(--surface); flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-size:2rem;
+    }
+
+    .bcard-info { flex:1; display:flex; flex-direction:column; gap:6px; }
+    .bcard-id { font-size:.73rem; color:var(--text-3); font-weight:500; }
+    .bcard-name { font-size:.95rem; font-weight:700; letter-spacing:-.01em; line-height:1.3; }
+
+    .bcard-dates {
+      display:flex; gap:14px; flex-wrap:wrap;
+    }
+    .date-item { display:flex; flex-direction:column; gap:1px; }
+    .date-item label { font-size:.7rem; color:var(--text-3); }
+    .date-item span { font-size:.8rem; font-weight:600; color:var(--text-1); }
+
+    .bcard-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .bcard-days { font-size:.75rem; color:var(--text-2); background:var(--surface); padding:3px 9px; border-radius:980px; }
+
+    /* STATUS STEPS */
+    .bcard-steps {
+      padding:12px 16px 14px;
+      border-top:1px solid var(--border);
+      background:var(--surface);
+      display:flex; align-items:center; gap:0;
+      overflow-x:auto; -webkit-overflow-scrolling:touch;
+    }
+    .step {
+      display:flex; flex-direction:column; align-items:center; gap:4px;
+      flex:1; min-width:60px; position:relative;
+    }
+    .step::before {
+      content:''; position:absolute; top:11px; left:-50%; right:50%;
+      height:2px; background:var(--border);
+    }
+    .step:first-child::before { display:none; }
+    .step.done::before { background:var(--brand); }
+    .step-dot {
+      width:22px; height:22px; border-radius:50%; border:2px solid var(--border);
+      background:var(--bg); position:relative; z-index:1;
+      display:flex; align-items:center; justify-content:center; font-size:.65rem;
+    }
+    .step.done .step-dot { background:var(--brand); border-color:var(--brand); color:#fff; }
+    .step.current .step-dot { border-color:var(--brand); background:var(--brand-light); box-shadow:0 0 0 4px rgba(230,159,159,.15); }
+    .step-lbl { font-size:.62rem; color:var(--text-3); text-align:center; line-height:1.2; white-space:nowrap; }
+    .step.done .step-lbl, .step.current .step-lbl { color:var(--text-2); font-weight:600; }
+
+    /* FOOTER */
+    .bcard-foot {
+      padding:12px 16px 14px; border-top:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      flex-wrap:wrap;
+    }
+    .bcard-amount { font-size:.88rem; }
+    .bcard-amount label { color:var(--text-3); font-size:.72rem; display:block; margin-bottom:1px; }
+    .bcard-amount strong { color:var(--text-1); font-size:.95rem; }
+    .bcard-actions { display:flex; gap:7px; }
+
+    /* EMPTY */
+    .empty { text-align:center; padding:64px 24px; background:var(--bg); border-radius:var(--r); border:1px solid var(--border); }
+    .empty .ico { font-size:2.8rem; margin-bottom:14px; }
+    .empty h3 { font-size:1rem; font-weight:600; margin-bottom:6px; }
+    .empty p { font-size:.875rem; color:var(--text-2); margin-bottom:18px; }
+
+    /* MOBILE NAV */
+    .mob-nav {
+      display:none; position:fixed; bottom:0; left:0; right:0; z-index:800;
+      background:rgba(255,255,255,.92); backdrop-filter:saturate(180%) blur(20px);
+      border-top:1px solid var(--border); padding:6px 0 max(6px,env(safe-area-inset-bottom));
+    }
+    .mob-nav ul { display:flex; justify-content:space-around; list-style:none; }
+    .mob-nav a { display:flex; flex-direction:column; align-items:center; gap:3px; padding:4px 14px; text-decoration:none; color:var(--text-3); font-size:.62rem; font-weight:500; transition:color .2s; }
+    .mob-nav a.on { color:var(--brand); }
+    .mob-nav svg { width:22px; height:22px; }
+
+    @media (max-width:768px) {
+      nav { padding:0 18px; }
+      .nav-links, .nav-end .btn-ghost { display:none; }
+      .mob-nav { display:block; }
+      body { padding-bottom:70px; }
+      .page { padding:80px 16px 80px; }
+    }
+    @media (max-width:480px) {
+      .bcard-top { flex-direction:column; }
+      .bcard-thumb { width:100%; height:120px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="logo" id="navLogo">Robe<span>.</span></a>
+  <div class="nav-end">
+    <a href="index.html" class="btn btn-ghost btn-sm">← กลับเลือกชุด</a>
+    <a href="index.html" class="btn btn-primary btn-sm">เช่าชุดเพิ่ม</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-head">
+    <h1>การจองของฉัน</h1>
+    <p>ติดตามสถานะการเช่าชุดทุกรายการ</p>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-s="all">ทั้งหมด <span id="cnt-all" style="opacity:.5"></span></button>
+    <button class="tab" data-s="pending">รออนุมัติ</button>
+    <button class="tab" data-s="confirmed">ยืนยันแล้ว</button>
+    <button class="tab" data-s="received">รับชุดแล้ว</button>
+    <button class="tab" data-s="returned">คืนชุดแล้ว</button>
+    <button class="tab" data-s="cancelled">ยกเลิก</button>
+  </div>
+
+  <div class="booking-list" id="list"></div>
+</div>
+
+<!-- MOBILE NAV -->
+<nav class="mob-nav">
+  <ul>
+    <li><a href="index.html">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>หน้าแรก</a></li>
+    <li><a href="index.html">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>ค้นหา</a></li>
+    <li><a href="my-bookings.html" class="on">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>การจอง</a></li>
+    <li><a href="#">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>บัญชีฉัน</a></li>
+  </ul>
+</nav>
+
+<script>
+(function loadNavLogo() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('robe_logo') || 'null'); } catch { saved = localStorage.getItem('robe_logo'); }
+  if (!saved) return;
+  const a = document.getElementById('navLogo');
+  if (!a) return;
+  a.textContent = '';
+  const img = document.createElement('img');
+  img.src = saved;
+  img.alt = 'โลโก้ร้าน';
+  a.appendChild(img);
+})();
+
+const DEMO_BOOKINGS = [
+  {
+    id:'RB-20250501', dressName:'ชุดราตรีแขนกุดผ้าซาติน', dressIco:'👗',
+    dressColor:'linear-gradient(135deg,#fce7f3,#f5d0fe)',
+    pickup:'2025-06-10', returnD:'2025-06-12', days:2, price:890, deposit:2000,
+    status:'confirmed'
+  },
+  {
+    id:'RB-20250488', dressName:'ชุดค็อกเทลสีพาสเทลเกาหลี', dressIco:'🎀',
+    dressColor:'linear-gradient(135deg,#ede9fe,#dbeafe)',
+    pickup:'2025-05-28', returnD:'2025-05-29', days:1, price:580, deposit:1200,
+    status:'pending'
+  },
+  {
+    id:'RB-20250455', dressName:'ชุดรับปริญญาสีดำพรีเมียม', dressIco:'🎓',
+    dressColor:'linear-gradient(135deg,#e5e7eb,#f3f4f6)',
+    pickup:'2025-05-15', returnD:'2025-05-17', days:2, price:750, deposit:1800,
+    status:'returned'
+  },
+  {
+    id:'RB-20250422', dressName:'ชุดราตรีระบายชั้นผ้าชีฟอง', dressIco:'💐',
+    dressColor:'linear-gradient(135deg,#fce7f3,#fdf2f8)',
+    pickup:'2025-05-05', returnD:'2025-05-06', days:1, price:980, deposit:2200,
+    status:'cancelled'
+  }
+];
+
+const STATUS_MAP = {
+  pending_payment: { lbl:'รอชำระเงิน',  cls:'b-bk',        steps:[1,0,0,0,0] },
+  pending_approval:{ lbl:'รอตรวจสลิป',  cls:'b-bk',        steps:[1,0,0,0,0] },
+  pending:   { lbl:'รออนุมัติ',  cls:'b-bk',        steps:[1,0,0,0,0] },
+  confirmed: { lbl:'ยืนยันแล้ว', cls:'b-confirmed',  steps:[1,1,0,0,0] },
+  received:  { lbl:'รับชุดแล้ว', cls:'b-received',   steps:[1,1,1,0,0] },
+  returned:  { lbl:'คืนชุดแล้ว', cls:'b-returned',   steps:[1,1,1,1,0] },
+  cancelled: { lbl:'ยกเลิก',     cls:'b-cancelled',  steps:[1,0,0,0,0] }
+};
+
+const STEPS = ['จองแล้ว','อนุมัติ','รับชุด','คืนชุด','เสร็จสิ้น'];
+
+function loadBookings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('dr_bookings') || '[]');
+    if (saved.length) {
+      return saved.map(b => ({
+        ...b,
+        returnD: b.returnD || b.ret || '',
+        price: Number(b.price || (b.days ? Math.round((b.rent || 0) / b.days) : 0)),
+        deposit: Number(b.deposit || 0),
+        days: Number(b.days || 0),
+        status: b.status || 'pending'
+      }));
+    }
+  } catch {}
+  return DEMO_BOOKINGS;
+}
+
+function saveBookings() {
+  try {
+    localStorage.setItem('dr_bookings', JSON.stringify(BOOKINGS));
+  } catch {}
+}
+
+let BOOKINGS = loadBookings();
+
+function fmt(d) {
+  if (!d) return '—';
+  const dt = new Date(d); const m=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  if (Number.isNaN(dt.getTime())) return '—';
+  return `${dt.getDate()} ${m[dt.getMonth()]} ${dt.getFullYear()+543}`;
+}
+
+function renderSteps(pattern, status) {
+  if (status==='cancelled') {
+    return `<div class="bcard-steps" style="justify-content:center;gap:8px">
+      <span style="font-size:.8rem;color:#dc2626;font-weight:600">ยกเลิกการจองแล้ว</span>
+    </div>`;
+  }
+  return `<div class="bcard-steps">${STEPS.map((lbl,i)=>{
+    const done = pattern[i]===1;
+    const cur  = done && (i===pattern.filter(Boolean).length-1);
+    const cls  = done ? (cur?'current':'done') : '';
+    const ico  = done ? (cur ? '⬤' : '✓') : '';
+    return `<div class="step ${cls}">
+      <div class="step-dot">${ico}</div>
+      <div class="step-lbl">${lbl}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function renderCard(b) {
+  const s = STATUS_MAP[b.status] || STATUS_MAP.pending;
+  const total = Number(b.total || (b.days*b.price+b.deposit) || 0);
+  const detailHref = b.dressId ? `dress-detail.html?id=${encodeURIComponent(b.dressId)}` : 'index.html';
+  const thumb = b.dressImage
+    ? `<img src="${b.dressImage}" alt="${b.dressName || ''}" style="width:100%;height:100%;object-fit:cover;display:block">`
+    : (b.dressIco || '👗');
+  return `
+  <div class="bcard">
+    <div class="bcard-top">
+      <div class="bcard-thumb" style="background:${b.dressColor || 'var(--surface)'}">${thumb}</div>
+      <div class="bcard-info">
+        <div class="bcard-meta">
+          <span class="bcard-id">${b.id}</span>
+          <span class="badge ${s.cls}"><span class="dot"></span>${s.lbl}</span>
+        </div>
+        <div class="bcard-name">${b.dressName}</div>
+        ${b.size ? `<div class="td-sub">ไซซ์ ${b.size}</div>` : ''}
+        <div class="bcard-dates">
+          <div class="date-item"><label>วันรับชุด</label><span>${fmt(b.pickup)}</span></div>
+          <div class="date-item"><label>วันคืนชุด</label><span>${fmt(b.returnD)}</span></div>
+        </div>
+        <span class="bcard-days">${b.days || 0} วัน</span>
+      </div>
+    </div>
+    ${renderSteps(s.steps, b.status)}
+    <div class="bcard-foot">
+      <div class="bcard-amount">
+        <label>ยอดรวม (รวมมัดจำ)</label>
+        <strong>฿${total.toLocaleString()}</strong>
+      </div>
+      <div class="bcard-actions">
+        ${['pending','pending_payment','pending_approval'].includes(b.status)?`<button class="btn btn-secondary btn-xs" onclick="cancelBooking('${b.id}')">ยกเลิก</button>`:''}
+        <a href="${detailHref}" class="btn btn-secondary btn-xs">ดูชุด</a>
+        ${b.status==='confirmed'?`<button class="btn btn-primary btn-xs">ดูรายละเอียด</button>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+let activeTab = 'all';
+
+function render() {
+  const data = BOOKINGS.filter(b => {
+    if (activeTab === 'all') return true;
+    if (activeTab === 'pending') return ['pending','pending_payment','pending_approval'].includes(b.status);
+    return b.status === activeTab;
+  });
+  const list = document.getElementById('list');
+  if (data.length===0) {
+    list.innerHTML = `<div class="empty">
+      <div class="ico">📋</div>
+      <h3>ยังไม่มีการจองในหมวดนี้</h3>
+      <p>กดดูชุดทั้งหมดเพื่อเริ่มเช่า</p>
+      <a href="index.html" class="btn btn-primary btn-sm">ดูชุดทั้งหมด</a>
+    </div>`;
+  } else {
+    list.innerHTML = data.map(renderCard).join('');
+  }
+}
+
+document.getElementById('tabs').addEventListener('click', e=>{
+  const t = e.target.closest('.tab'); if(!t) return;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on'); activeTab=t.dataset.s; render();
+});
+
+function cancelBooking(id) {
+  if (confirm(`ยืนยันยกเลิกการจอง ${id}?`)) {
+    const b = BOOKINGS.find(x=>x.id===id);
+    if (b) { b.status='cancelled'; saveBookings(); render(); }
+  }
+}
+
+render();
+</script>
+</body>
+</html>
